@@ -68,7 +68,7 @@ export interface Signature<T> {
  */
 export const SEED_BYTES = 32;
 
-/** Derive scheme parameters (paper §4.1). */
+/** Derive the lesson's small-domain parameters. The paper sizes T separately in §4.1. */
 export function deriveParams(nStar: number, K: number): Params {
   const M = (nStar + 1) * K;
   return { nStar, K, M, D: M - 1, T: 2 * M, nCliff: nStar + 1 };
@@ -83,7 +83,7 @@ export function evalPoly<T>(F: Field<T>, coeffs: T[], x: T): T {
   return acc;
 }
 
-/** Position-to-field map psi(i) = g^i (paper Construction 2). */
+/** Map the small demo domain to distinct powers of the demo generator. */
 export function psi<T>(F: Field<T>, i: number): T {
   return F.pow(F.generator, BigInt(i));
 }
@@ -95,7 +95,7 @@ export function positionDomain<T>(F: Field<T>, T_: number): Set<string> {
   return s;
 }
 
-/** KeyGen (paper Construction 1): secret polynomial + public OOD freebie. */
+/** Demo key generation: a polynomial, an out-of-domain point and a fingerprint. */
 export function keyGen<T>(
   F: Field<T>,
   nStar: number,
@@ -340,8 +340,8 @@ export function verifyTranscript(t: Transcript, expectedFingerprint?: string): V
     return fail("BAD_SCHEMA", `rootHint must look like jv-<12 hex>, got "${t.rootHint}"`);
   }
 
-  // Parameter identities (paper §4.1). A transcript whose params contradict each
-  // other cannot describe any real key, whatever its points interpolate to.
+  // Parameter identities for this demo's transcript format. The paper sizes T
+  // separately and uses a different public key format.
   const p = t.params;
   const ints = (["nStar", "K", "M", "D", "T", "nCliff"] as const).every(
     (k) => Number.isInteger(p?.[k]) && p[k] >= 0 && p[k] <= 100000,

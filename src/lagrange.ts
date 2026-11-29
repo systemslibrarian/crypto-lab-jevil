@@ -4,8 +4,9 @@
 // that count the revealed evaluations do not pin it down: with m distinct points
 // out of the D+1 needed, exactly |F|^(D+1−m) polynomials of degree at most D fit them, and
 // the evaluations alone do not distinguish them. At exactly D+1
-// distinct points that count collapses to 1 and the answer is recoverable in
-// O(D²) field operations (paper Theorem 1 / Theorem 2).
+// distinct points that count collapses to 1.
+// The paper gives a quadratic interpolation bound. This teaching implementation
+// takes cubic time because it independently expands every Lagrange basis.
 //
 // Note the two scopes, which the page used to run together:
 //   - "|F|^(D+1−m) fit" is a statement about the EVALUATION EQUATIONS. It is a
@@ -69,7 +70,7 @@ export function distinctCount<T>(F: Field<T>, points: Point<T>[]): number {
 /**
  * Lagrange interpolation expanded into the monomial (coefficient) basis. Given
  * exactly D+1 distinct points, returns the unique degree-D coefficient vector
- * [c0, …, cD] (low-order first) in O(D²) field operations — the actual secret
+ * [c0, …, cD] (low-order first) in O(D³) field operations — the actual secret
  * polynomial, not just one evaluation.
  *
  *   f(x) = Σ_i  y_i · Π_{j≠i} (x − x_j) / (x_i − x_j)

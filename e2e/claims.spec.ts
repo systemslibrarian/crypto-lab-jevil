@@ -121,6 +121,10 @@ async function exportTranscript(page: Page): Promise<{ text: string; cls: string
 test('three points leave one free coefficient in the selected field', async ({ page }) => {
   const q = (1n << 64n) - (1n << 32n) + 1n;
   await page.goto('.');
+  await expect(page.locator('#panel-key .panel-intro')).toContainText('must still stop at the cap');
+  await expect(page.locator('#sel-nstar option[value="2"]')).toHaveText('2 — visualization only');
+  await expect(page.locator('#sel-k option[value="3"]')).toHaveText('3 — visualization only');
+  await expect(page.locator('#panel-sign .panel-intro')).toContainText('without an accepted Jevil signature');
   for (const [field, exponent] of [['base', 1], ['tower', 4]] as const) {
     await generate(page, { nStar: 1, K: 2, field });
     await page.fill('#msg', 'Library opens at ten');

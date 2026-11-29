@@ -35,22 +35,21 @@ Scheme"*, Cryptology ePrint Archive Paper 2026/1103,
 
 ---
 
-## Faithful (real, not faked)
+## Exact algebra and demo protocol
 
 - **Finite-field arithmetic** over the Goldilocks prime `q₀ = 2⁶⁴ − 2³² + 1`
   (paper §3.3). Every `add/sub/mul/pow/inv/div` is real `BigInt` modular
   arithmetic. Inversion is Fermat `a^(q₀−2)`. (`src/field.ts`)
-- **Both the base field and the real degree-4 tower.** The whole scheme runs
+- **Base and quartic field arithmetic.** The demo runs
   over a pluggable `Field<T>`, with two implementations: the legible 64-bit base
-  field `F_{q₀}`, and the paper's actual `F_{q₀⁴} ≈ 2²⁵⁶` quartic extension
-  (`u⁴ = 7`, the Plonky2 Goldilocks tower). The UI **Field** selector switches
-  between them; the cliff recovers exactly over both. (`src/ff.ts`)
-- **SHAKE256 random oracle.** `H_xof` is instantiated with SHAKE256 (paper
-  Table 6) via `@noble/hashes` — pinned `^2.4.0`, later than its one independent
-  audit, "at version 1.0.0, in Jan 2022, independently, by [Cure53]" — squeezed
-  for coefficients, the OOD
-  point, and positions, all domain-separated with the paper's tags
-  (`JV-SEED`, `JV-OOD`, `JV-POSN`). (`src/hash.ts`)
+  field `F_{q₀}`, and the quartic extension `F_{q₀⁴} ≈ 2²⁵⁶`. The demo
+  uses the `u⁴ = 7` basis and decimal coordinate strings. The paper specifies
+  a quadratic tower and canonical binary wire encoding. The two field
+  implementations demonstrate the same interpolation property. (`src/ff.ts`)
+- **Illustrative SHAKE256 derivation.** The demo uses `@noble/hashes` and
+  paper-inspired tags with demo-specific input packing and sampling. Its
+  encodings do not implement the paper's random-oracle instantiation.
+  (`src/hash.ts`, paper §3.4)
 - **The recovered cliff object is the polynomial.** The demo treats the
   coefficient vector of a random polynomial `f` of degree at most `D`, with
   `M = (n*+1)·K` coefficients and `D = M−1`, as its secret object. In the paper,
@@ -69,9 +68,10 @@ Scheme"*, Cryptology ePrint Archive Paper 2026/1103,
 - **The accumulating distinct-point ledger.** Only *distinct* `x` advance the
   cliff; an honest signer may revisit a position and that duplicate does nothing
   (paper §5.2–5.3). (`src/lagrange.ts: dedupeByX`, `src/jevil.ts: Ledger`)
-- **Real `O(D²)` Lagrange recovery.** At `D+1` distinct points we interpolate
-  the unique polynomial via the Lagrange basis expanded into monomial
-  coefficients — the same complexity the paper cites (Theorem 1/2).
+- **Exact finite-field interpolation.** At `D+1` distinct points we interpolate
+  the unique polynomial. Expanding each Lagrange basis separately takes
+  `O(D³)` field operations here. The paper gives an `O(D²)` bound for
+  interpolation (Theorems 1 and 2).
   (`src/lagrange.ts: interpolateCoeffs`)
 - **Verified exactness.** After recovery we check the reconstructed coefficient
   vector equals the *true* secret element-by-element. The "EXACT MATCH" verdict
@@ -147,17 +147,12 @@ spec `n*=1, K=16 → D=31`.
   zk-WHIR commitment — so the selector no longer calls it "security grade". The
   paper restricts `n*` so that `n*+1` is a power of two (`{1,3,7,15,…}`); we
   relax that. We don't claim a specific bit-security level for any UI choice.
-- **Modulo bias in position sampling — measured, and above the paper's target.**
-  `xof` reduces 128-bit SHAKE chunks mod `q₀`, a max relative bias of `2^-65`
-  (negligible). But `derivePositions` then reduces a field value in `[0,q₀)` mod
-  the small domain size `T`, and `q₀ mod T = 1` for every `T` this demo offers
-  (8, 24, 64, 128, 256), so one bucket in each is over-weighted by a max relative
-  bias of `T/q₀` — `2^-59` at `T = 8` up to `2^-56` at `T = 256`. That is
-  negligible for a visualizer but it is **not** below a `2^-124` target, so the
-  sampling here models the random oracle only to roughly 56–59 bits, not to the
-  paper's security level. Fixing it means rejection sampling against the largest
-  multiple of `T`, which changes every derived position; it is left as a known
-  gap rather than a silent change to the derivation contract.
+- **Modulo bias in demo sampling.** The demo reduces 128-bit SHAKE chunks
+  modulo `q₀` and takes position residues modulo its small domain size `T`.
+  The remainder varies with the control settings. For example, `q₀ mod 8 = 1`
+  and `q₀ mod 18 = 13`. Even a uniform input over `[0,q₀)` would give the
+  first `q₀ mod T` buckets one extra preimage. The full paper specifies
+  its own rejection sampler. These counts do not estimate scheme security.
 - **The exported transcript is a *recovery* transcript, not a signature ledger.**
   It carries deduplicated points, so it proves the included public points suffice
   to reconstruct a polynomial matching a fingerprint. It does not carry which
@@ -185,9 +180,9 @@ spec `n*=1, K=16 → D=31`.
 |------|------|
 | `src/field.ts` | Goldilocks base-field arithmetic (faithful) |
 | `src/ff.ts` | Pluggable `Field<T>`: base `F_{q₀}` + quartic tower `F_{q₀⁴}` (faithful) |
-| `src/lagrange.ts` | Distinct-point dedupe + `O(D²)` interpolation, generic over the field (faithful) |
-| `src/hash.ts` | SHAKE256 random oracle: coeffs, OOD, positions (faithful) |
-| `src/jevil.ts` | KeyGen, sign, ledger, cliff check, grind, malicious mode, transcript export/verify (faithful) |
+| `src/lagrange.ts` | Exact distinct-point accounting and `O(D³)` interpolation |
+| `src/hash.ts` | SHAKE256 with demo-specific coefficient, OOD and position derivation |
+| `src/jevil.ts` | Demo point ledger, cliff verdict and classroom transcript format |
 | `src/plot.ts` | SVG cliff plot (illustrative geometry) |
 | `src/compare.ts` | Soft-vs-sharp chart, HORS bound (illustrative) |
 | `src/main.ts` | UI wiring |

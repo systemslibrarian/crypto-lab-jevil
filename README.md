@@ -2,45 +2,47 @@
 
 ## What It Is
 
-**Jevil** is a *few-time signature* (FTS) scheme — a digital signature whose key
+This repository is a polynomial geometry demo for **Jevil**. The paper proposes
+a *few-time signature* (FTS) scheme — a digital signature whose key
 is only safe to use a fixed number of times, `n*`. Its cliff target is the
 coefficient vector of a random polynomial `f` of degree at most `D` over the 64-bit
 Goldilocks field; each signature reveals `K` hash-derived evaluations of `f`
 (the HORS "hash to obtain a random subset" idea), and the public key ships one
-free out-of-domain evaluation. The problem it solves is *enforcing a hard signing
-cap*: unlike HORS-family schemes (FORS in SLH-DSA) that degrade softly, Jevil
+free out-of-domain evaluation. The paper makes a hard signing budget carry an
+observable consequence. Unlike HORS-family schemes (FORS in SLH-DSA) that degrade softly, Jevil
 fails off a **cliff** — the moment the distinct revealed points cross `D+1`,
-anyone can Lagrange-interpolate the whole secret polynomial in `O(D²)` field operations.
+the polynomial is uniquely determined. The paper gives an `O(D²)` interpolation
+bound. The demo uses a cubic-time implementation that expands each basis
+polynomial separately.
 In the full paper, `f` alone is not yet a signing key: Corollary 1 also invokes
 the zk-WHIR knowledge extractor to recover the commitment randomness needed to
 rebuild signing state. This repo omits that proof system and demonstrates the
 polynomial cliff only.
-It is **post-quantum** (hash-based, no number-theoretic hardness) and
-**transparent** (no trusted setup); it is *not* an encryption scheme and, as
-realized in this repo, it demonstrates the cliff *geometry* rather than the full
-commitment-bound scheme (see [`KNOWN-GAPS.md`](./KNOWN-GAPS.md)).
+The full proposal is **post-quantum** (hash-based, no number-theoretic hardness)
+and **transparent** (no trusted setup). The browser illustrates the cliff
+geometry using its own point sets and encoding (see [`KNOWN-GAPS.md`](./KNOWN-GAPS.md)).
 
 ## Where the Idea Could Fit
 
 Jevil is a **recent preprint**, not a standardized or broadly audited production
 signature scheme, and this repo omits its load-bearing zk-WHIR commitment. Read
 the following as *proposed* applications of the cliff idea, not as deployment
-advice.
+advice. As §8 of the paper explains, the signer still has to stop at the cap.
 
 - **Firmware vendors capping signed releases per key** — the budget `n*` is the
-  security property; exceeding it must be undeniable, which the cliff guarantees.
+  usage limit, and the cliff makes reaching the recovery threshold observable.
 - **Per-tenure attestation budgets** — an authority allowed to attest exactly
-  `n*` times leaks its key if it tries an `(n*+1)`-th, making over-attestation
-  self-punishing.
-- **Ephemeral session signers** — a short-lived signer with a built-in,
-  self-enforcing usage limit needs no external counter to be trusted.
+  `n*` times must stop at that cap. An additional signature can make the
+  polynomial recoverable when it supplies enough distinct points.
+- **Ephemeral session signers** — a short-lived signer with a policy that
+  stops signing when its budget is exhausted.
 - **Audit-budgeted credentials** — where the *signer*, not the verifier, should
   bear the cost of breaking the cap; oversigning fails loudly and against the
   signer.
 - **Do NOT use it** for anything needing many signatures from one key — reach
   for a standard scheme like ML-DSA (Dilithium) or SLH-DSA (SPHINCS+) instead;
-  Jevil's whole point is that signature `n*+1` is catastrophic, not merely
-  weaker, and this repo is a teaching demo of the cliff geometry.
+  Jevil's cliff concerns the number of distinct evaluations. The earliest
+  worst-case threshold is signature `n*+1`.
 
 ## Live Demo
 
@@ -58,7 +60,7 @@ publishes a binding fingerprint of the coefficients, so an adversary with
 unbounded computing power can enumerate seeds and test them against it. See
 [`KNOWN-GAPS.md`](./KNOWN-GAPS.md). This is a *signature* demo (no encrypt/decrypt); the
 controls are the budget `n*`, the positions-per-signature `K`, the **field**
-(legible base field or the paper's `F(q₀⁴) ≈ 2²⁵⁶` tower), and the **signer**
+(64-bit base field or a `F(q₀⁴) ≈ 2²⁵⁶` extension in the demo's own basis), and the **signer**
 (honest, or a malicious uncommitted higher-degree key that escapes the cliff —
 showing what the zk-WHIR commitment prevents).
 

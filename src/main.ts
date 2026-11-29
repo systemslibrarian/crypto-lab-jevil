@@ -81,12 +81,12 @@ function shell(): string {
   <header class="cl-hero">
     <div class="cl-hero-main">
       <h1 class="cl-hero-title">Jevil</h1>
-      <p class="cl-hero-sub">Few-time signature · degree-D polynomial secret · Goldilocks field</p>
-      <p class="cl-hero-desc">Sign messages that reveal evaluations of a secret degree-D polynomial, then watch anyone Lagrange-interpolate that whole polynomial the instant the distinct revealed points reach D+1.</p>
+      <p class="cl-hero-sub">Few-time signatures · polynomial evaluation · Goldilocks field</p>
+      <p class="cl-hero-desc">This geometry demo shows how distinct evaluations determine a polynomial of degree at most D. The paper's complete signature scheme adds degree binding and proofs that this lesson omits.</p>
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">Few-time schemes are supposed to degrade gracefully. Jevil instead fails off a cliff. In the paper's full construction and recommended parameters, signatures through <code>n*</code> target about 124-bit classical security; signature <code>n*+1</code> makes the secret polynomial recoverable outright. It shows why a hard usage bound can be a catastrophe, not a warning.</p>
+      <p class="cl-hero-why-text">Jevil trades gradual degradation for a sharp cliff. The paper derives about 124-bit classical security through <code>n*</code> for its full construction and recommended parameters. At <code>n*+1</code>, the worst case supplies enough fresh points to determine the secret polynomial. The estimate applies to that construction under its stated assumptions.</p>
     </aside>
   </header>
 
@@ -94,32 +94,32 @@ function shell(): string {
       <div class="panel-head"><span class="panel-num" aria-hidden="true">01</span><h2>Generate a key</h2></div>
       <p class="panel-intro">
         This demo's secret object is the coefficient vector of a random polynomial of degree at most <code>D</code> <code>f</code>. <strong>The coefficients are the secret polynomial.</strong>
-        The budget <code>n*</code> fixes how many times it is safe to sign.
+        The paper's budget <code>n*</code> sets a usage limit. The signer must still stop at the cap.
       </p>
       <div class="controls">
         <label>Budget <code>n*</code>
           <select id="sel-nstar">
             <option value="1">1</option>
-            <option value="2">2</option>
+            <option value="2">2 — visualization only</option>
             <option value="3" selected>3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
+            <option value="4">4 — visualization only</option>
+            <option value="5">5 — visualization only</option>
+            <option value="6">6 — visualization only</option>
             <option value="7">7</option>
           </select>
         </label>
         <label>Positions / sig <code>K</code>
           <select id="sel-k">
-            <option value="2">2 — Figure 1 of the paper</option>
-            <option value="3" selected>3</option>
-            <option value="4">4</option>
+            <option value="2">2 — Figure 1 illustration</option>
+            <option value="3" selected>3 — visualization only</option>
+            <option value="4">4 — visualization only</option>
             <option value="16">16 — the paper&rsquo;s parameter value</option>
           </select>
         </label>
         <label>Field
           <select id="sel-field">
-            <option value="base" selected>base — Goldilocks (legible)</option>
-            <option value="tower">tower — F(q₀⁴) ≈ 2²⁵⁶ (paper)</option>
+            <option value="base" selected>base — 64-bit algebra demo</option>
+            <option value="tower">tower — F(q₀⁴) in the demo basis</option>
           </select>
         </label>
         <label>Signer
@@ -138,8 +138,8 @@ function shell(): string {
         alone does not make a configuration secure: the full parameter set, the
         zk-WHIR commitment, the random-oracle encoding and the proof system do,
         and this page ships none of the last three. <strong>Field</strong>
-        swaps the legible 64-bit base field for the paper's degree-4 tower
-        <code>F(q₀⁴) ≈ 2²⁵⁶</code> (same cliff, bigger numbers).
+        swaps the 64-bit base field for a degree-4 extension
+        <code>F(q₀⁴) ≈ 2²⁵⁶</code>. The demo uses its own field basis and encoding.
         <strong>Malicious</strong> models a signer the real scheme's zk-WHIR
         commitment would forbid — see what its absence allows in panel 04.
       </p>
@@ -149,7 +149,8 @@ function shell(): string {
     <section class="panel" id="panel-sign">
       <div class="panel-head"><span class="panel-num" aria-hidden="true">02</span><h2>Sign messages</h2></div>
       <p class="panel-intro">
-        Each signature reveals <code>K</code> evaluations of <code>f</code> at
+        The controls produce point sets, without an accepted Jevil signature.
+        Each demo signing action reveals <code>K</code> evaluations of <code>f</code> at
         hash-derived positions. Honest signing takes whatever the message hashes
         to — and often re-hits positions it has used before, so an honest signer
         can sign well past <code>n*</code> times before nearing the cliff. The
@@ -184,13 +185,10 @@ function shell(): string {
       </p>
       <p class="note scope-note">
         &#9432; <strong>Scope.</strong> &ldquo;Underdetermined&rdquo; is a statement
-        about the <em>evaluation equations</em>, not about this demo's whole public
-        key. The key also publishes a binding fingerprint of the coefficients and
-        derives them deterministically from a seed, so an adversary with unbounded
-        computing power can enumerate seeds and test them against that fingerprint.
-        Say <em>algebraically underdetermined</em> below the cliff,
-        <em>computationally protected</em> by the commitment and hash assumptions,
-        and <em>catastrophically recovered</em> at <code>D+1</code>.
+        about the <em>evaluation equations</em>. The demo also publishes a
+        coefficient fingerprint and derives coefficients deterministically from a seed.
+        The count is for the equations alone. The full scheme's pre-cliff security
+        analysis also depends on its commitment and hash assumptions.
       </p>
       <div class="meter-wrap">
         <div class="meter-labels">
@@ -272,15 +270,15 @@ function shell(): string {
         <figcaption class="cmp-legend">
           <span class="cmp-key cmp-key-soft">soft FTS — gradual slope</span>
           <span class="cmp-key cmp-key-jevil">Jevil — flat, then cliff</span>
-          <span class="cmp-note"><strong>Schematic, not measured.</strong> The two
+          <span class="cmp-note"><strong>Classical schematic.</strong> The two
           lines are not on comparable footings: the soft curve is the HORS bound
           <em>evaluated at this demo's tiny <code>T</code></em> (real FORS uses a
           far larger <code>T</code>, so its slope stays low much longer), while the
           Jevil line is the paper's claim for its full construction. The Jevil line
           is drawn along the axis because a ~2<sup>&minus;124</sup> probability is
           <em>negligible, not zero</em> — on a linear axis nothing else would be
-          visible. This demo does not measure a forgery probability for either
-          scheme; it shows the shape of the two failure modes.</span>
+          visible. The figure shows the shape of the two failure modes. The paper
+          discusses quantum-query limits separately in Section 6.</span>
         </figcaption>
       </figure>
     </section>
@@ -302,13 +300,14 @@ function shell(): string {
         moment the cliff is reached, the secret polynomial becomes computable by
         anyone watching. In the full construction, the paper's extractor also
         recovers the commitment state needed to sign. The penalty lands on the
-        party that broke the rule.
+        party that broke the rule. An operator still needs a usage policy that
+        stops the signer at <code>n*</code>.
       </p>
-      <p>That trade is useful wherever a hard signing cap is the security property:</p>
+      <p>The paper proposes research applications with hard signing budgets.</p>
       <ul>
         <li><strong>Firmware vendors</strong> capping the number of signed releases per key.</li>
         <li><strong>Per-tenure attestation budgets</strong> — an authority that may attest only <code>n*</code> times.</li>
-        <li><strong>Ephemeral session signers</strong> with a built-in, self-enforcing expiry.</li>
+        <li><strong>Ephemeral session signers</strong> that stop when their signing budget is exhausted.</li>
         <li><strong>Audit-budgeted credentials</strong> where exceeding the budget must be undeniable.</li>
       </ul>
       <p class="claim">
@@ -323,18 +322,18 @@ function shell(): string {
     <section class="prose callout-real">
       <h2>What's real, what's illustrative</h2>
       <p>
-        The cliff is faithful: real finite-field arithmetic, hash-derived
-        positions, an accumulating distinct-point ledger, and genuine
-        <code>O(D&sup2;)</code> Lagrange recovery that is verified to reproduce the
-        true secret exactly. The plot is a real-number <em>geometric</em>
-        illustration.
+        The finite-field arithmetic and distinct-point accounting are exact.
+        The lesson uses a small demo domain and illustrative hash-derived
+        positions. It expands each Lagrange basis polynomial separately, which
+        takes cubic time in the number of points. The paper describes a quadratic
+        bound for interpolation. The plot illustrates the geometry over real numbers.
       </p>
       <p>
         The load-bearing omission is the <strong>zk-WHIR polynomial
         commitment</strong> — what makes the cliff binding on a <em>malicious</em>
         signer. Without it, a cheating signer could quietly use a
-        higher-degree polynomial than declared, so the public points never reach
-        <code>D+1</code> and the cliff never fires — they could oversign forever.
+        higher-degree polynomial than declared, so the advertised number of
+        points no longer guarantees unique reconstruction.
         The real scheme's commitment binds the degree and shuts that door; this
         demo shows the cliff <em>geometry</em> and trusts the signer to use a
         genuine degree-<code>D</code> key. Full honesty in
@@ -453,14 +452,14 @@ async function doGenerate() {
   const p = key.params;
   const trueDeg = p.D + boost;
   const fieldNote = F === GF4
-    ? `the paper's tower <code>F(q&#8320;&#8308;) &approx; 2&#178;&#8309;&#8310;</code>`
+    ? `the demo's quartic extension <code>F(q&#8320;&#8308;) &approx; 2&#178;&#8309;&#8310;</code>`
     : `the Goldilocks base field <code>q&#8320; = 2&#8310;&#8308; &minus; 2&#179;&#178; + 1</code>`;
   const secretLine = malicious
     ? `<p class="secret-line malicious-line">&#9888; <strong>Malicious signer.</strong>
-        The public key advertises degree <code>${p.D}</code>, but the secret is
-        actually degree <code>${trueDeg}</code> (${p.M + boost} coefficients).
-        Nothing here forces the signer to be honest — the real scheme's zk-WHIR
-        commitment does. Watch the cliff <em>fail to recover</em> in panel 04.</p>`
+        The demo key advertises a degree bound of <code>${p.D}</code> and the
+        polynomial uses ${p.M + boost} coefficient slots (degree at most <code>${trueDeg}</code>).
+        The full scheme uses zk-WHIR to bind the polynomial to the advertised
+        degree. Panel 04 shows what the missing degree binding changes.</p>`
     : `<p class="secret-line">Secret: a polynomial of degree at most ${p.D} &mdash; ${p.M}
         hidden coefficients over ${fieldNote}.</p>`;
 
@@ -471,8 +470,8 @@ async function doGenerate() {
       <div class="kv"><span>positions K</span><code>${p.K}</code></div>
       <div class="kv"><span>coefficients M = (n*+1)&middot;K</span><code>${p.M}</code></div>
       <div class="kv"><span>degree D = M&minus;1</span><code>${p.D}</code></div>
-      <div class="kv"><span>domain T</span><code>${p.T}</code></div>
-      <div class="kv danger-kv"><span>cliff fires at signature</span><code>n*+1 = ${p.nCliff}</code></div>
+      <div class="kv"><span>domain T (demo)</span><code>${p.T}</code></div>
+      <div class="kv danger-kv"><span>cliff fires at signature (fresh-position worst case)</span><code>n*+1 = ${p.nCliff}</code></div>
     </div>
     <p class="ood-line">
       Public out-of-domain freebie&nbsp; <span class="ood-pair">(z=${key.field.fmt(key.ood.x)}, f(z)=${key.field.fmt(key.ood.y)})</span>
