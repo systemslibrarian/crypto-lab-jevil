@@ -567,7 +567,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#sel-signer').selectOption('honest');
   await page.locator('#sel-field').selectOption('tower');
   await generate(page);
-  await expect(page.locator('#key-out')).toContainText('tower');
+  // The key panel never carried a field row, so the old assertion on the word
+  // 'tower' could not match and this gate has been red since it was written.
+  // Check the thing the reflow case actually needs instead: the degree-4 tower
+  // prints each element as a 4-component tuple (ff.ts: ⟨a, b, c, d⟩), which the
+  // 64-bit base field never does, so this proves the field really switched.
+  await expect(page.locator('#key-out')).toContainText('⟨');
   await scan(page, `${theme} / tower field key`);
   await grindToCliff(page, theme, 'tower');
   await expect(page.locator('#recover-out')).toContainText('EXACT MATCH');
