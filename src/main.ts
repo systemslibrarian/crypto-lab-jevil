@@ -187,7 +187,10 @@ function shell(): string {
         &#9432; <strong>Scope.</strong> &ldquo;Underdetermined&rdquo; is a statement
         about the <em>evaluation equations</em>. The demo also publishes a
         coefficient fingerprint and derives coefficients deterministically from a seed.
-        The count is for the equations alone. The full scheme's pre-cliff security
+        The count is for the equations alone: an adversary who also uses that
+        binding fingerprint can enumerate the candidates and test each one against
+        it, so the number above is not a claim about what an unbounded adversary
+        learns from the whole public key. The full scheme's pre-cliff security
         analysis also depends on its commitment and hash assumptions.
       </p>
       <div class="meter-wrap">
@@ -277,8 +280,10 @@ function shell(): string {
           Jevil line is the paper's claim for its full construction. The Jevil line
           is drawn along the axis because a ~2<sup>&minus;124</sup> probability is
           <em>negligible, not zero</em> — on a linear axis nothing else would be
-          visible. The figure shows the shape of the two failure modes. The paper
-          discusses quantum-query limits separately in Section 6.</span>
+          visible. The figure shows the shape of the two failure modes; it is
+          schematic, not measured, and does not measure a forgery probability for
+          either scheme. The paper discusses quantum-query limits separately in
+          Section 6.</span>
         </figcaption>
       </figure>
     </section>

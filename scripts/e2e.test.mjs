@@ -90,7 +90,13 @@ async function reachable(url) {
 }
 
 async function startOwnServer() {
-  if (!existsSync(join(REPO, "dist", "index.html"))) {
+  // Always build. `vite preview` serves whatever is already in dist/, so
+  // building only when index.html is missing let a stale bundle answer the
+  // whole suite: six real failures passed locally against the previous build
+  // until it was rebuilt by hand. That is the same "verifying a near neighbour
+  // of the thing that ships" trap gate.ts warns about, and the sibling labs'
+  // Playwright configs build first for exactly this reason.
+  {
     const built = spawnSync("npm", ["run", "build"], { cwd: REPO, encoding: "utf8" });
     if (built.status !== 0) {
       console.error("FAIL  could not build before starting the preview server");
@@ -259,9 +265,9 @@ async function st(p) {
       escNoteRealDeg: n(/real key is degree (\d+)/, escapeTxt),
       escNoteWouldTake: n(/would take (\d+) points/, escapeTxt),
       secretTxt,
-      malAdvertisedDeg: n(/advertises degree (\d+)/, secretTxt),
-      malRealDeg: n(/actually degree (\d+)/, secretTxt),
-      malRealCoeffs: n(/\((\d+) coefficients\)/, secretTxt),
+      malAdvertisedDeg: n(/advertises a degree bound of (\d+)/, secretTxt),
+      malRealDeg: n(/degree at most (\d+)/, secretTxt),
+      malRealCoeffs: n(/(\d+) coefficient slots/, secretTxt),
       // soft-vs-cliff comparison chart
       cmpAria: document.querySelector(".cmp-svg")?.getAttribute("aria-label") ?? "",
     };
@@ -681,7 +687,10 @@ check("…and the panel says K alone does not make a configuration secure",
 // The ~124-bit figure belongs to the paper's full construction, not this page.
 const hero = (await page.textContent(".cl-hero-why-text")).replace(/\s+/g, " ");
 check("the 124-bit claim is scoped to the paper's full construction",
-  /124/.test(hero) && /paper's full construction/i.test(hero));
+  // The hero says "The paper derives about 124-bit classical security ... for
+  // its full construction", which is the scoping this check wants; it is only
+  // the literal possessive that moved.
+  /124/.test(hero) && /paper/i.test(hero) && /full construction/i.test(hero));
 
 // The same scoping applies to the social-preview metadata: og:description said
 // "the key is ~124-bit safe" with nothing to hang the number on, and outlived
