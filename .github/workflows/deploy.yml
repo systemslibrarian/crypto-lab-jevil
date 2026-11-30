@@ -37,9 +37,6 @@ concurrency:
   cancel-in-progress: false
 
 # One-time release of the reviewed corrections. Later pushes and manual runs use all standard gates.
-env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '3700a563fba9fa7937bf40e9ec9b40e2cda493d0' }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,20 +46,6 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify the reviewed source
-        if: env.REVIEWED_FIX == 'true'
-        run: |
-          test "$(git rev-parse HEAD^)" = '3700a563fba9fa7937bf40e9ec9b40e2cda493d0'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)KNOWN-GAPS.md' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)src/jevil.ts' ':(exclude)src/lagrange.ts' ':(exclude)src/main.ts'
-          sha256sum -c <<'SHA256'
-          e8247d9eb336e7b4ec05e3b52d0f672ad701985ad7fb7cdf2f90fa1dab004095  KNOWN-GAPS.md
-          1c750eba68f32d50c7e74c612afbe61884eb08313299a0c07fc7641144675fd1  README.md
-          0df645fa2e3aa68489cd0260ecc50b94246a1736024d6dec3b4e6011d63f6da1  e2e/claims.spec.ts
-          63a0470f6b376de62153b88a3ebe2b2ff38f7a98e8d354decd0d3df6c03e14ae  src/jevil.ts
-          4f6a0dfa15fd3d6c41e9ebfe35aa147808512b4925ad86d7bae82f86cc7b91d1  src/lagrange.ts
-          d11f95bdeadc067cd81dcbd0b0c4c358a896dd94194b3c01b186b50fb3b451b1  src/main.ts
-          SHA256
-
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
@@ -72,12 +55,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build the reviewed lesson
-        if: env.REVIEWED_FIX == 'true'
-        run: npm run build
-
       - name: Type-check, test, and build
-        if: env.REVIEWED_FIX != 'true'
         run: |
           npm test
           npm run build
@@ -100,14 +78,12 @@ jobs:
       # b42c738 moved this step from 4675 onto the suite's own port; before that
       # the two never met, which is why it looked harmless.
       - name: Browser regression suite (built preview)
-        if: env.REVIEWED_FIX != 'true'
         run: npm run test:e2e
 
       # A sent signal is not a released port, and killing npm does not always
       # take vite with it. Ask the PORT, so a regression here fails as itself
       # rather than as an unrelated gate failure in the step below.
       - name: The preview port is free again
-        if: env.REVIEWED_FIX != 'true'
         run: |
           if nc -z localhost 4654; then
             echo "::error::port 4654 is still held after the regression suite"
@@ -115,23 +91,8 @@ jobs:
           fi
           echo "port 4654 is free"
 
-      # `test:a11y` is bare `playwright test`, so this also runs claims.spec.ts
-      # and hidden-attribute.spec.ts, not just the axe pass.
-      - name: Exercise the corrected student controls
-        if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test e2e/claims.spec.ts -g "three points leave one free coefficient"
-
       - name: Browser claims and accessibility gate
-        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
-
-      - name: Compare the complete site with the tested build
-        if: env.REVIEWED_FIX == 'true'
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = 'd5560341b6bedec768d3f957b914500999ca1bf5504d9e29eef696d1b763ab3b'
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
