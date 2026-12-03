@@ -1,0 +1,21 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('the schematic scopes the curve to reuse of one HORS key', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const panel = page.locator('#panel-compare');
+  await expect(panel).toContainText('repeated use of one HORS key');
+  await expect(panel).toContainText('does not estimate SLH-DSA security across signatures');
+  await expect(panel.getByRole('img')).toHaveAccessibleName(/classical upper bound for repeated use of one HORS key/);
+  await expect(panel.getByRole('link', { name: 'FIPS 205 §9' }))
+    .toHaveAttribute('href', 'https://csrc.nist.gov/pubs/fips/205/final');
+
+  const before = await panel.locator('.cmp-soft').getAttribute('d');
+  await page.locator('#sel-nstar').selectOption('1');
+  await page.locator('#btn-gen').click();
+  await expect.poll(() => panel.locator('.cmp-soft').getAttribute('d')).not.toBe(before);
+  const scan = await new AxeBuilder({ page }).include('#panel-compare')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

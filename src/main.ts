@@ -262,11 +262,13 @@ function shell(): string {
       <div class="panel-head"><span class="panel-num" aria-hidden="true">06</span><h2>Soft slope vs sharp cliff</h2></div>
       <p class="panel-intro">
         Why the cliff matters, in one picture — at <em>your</em> chosen
-        <code>n*</code> and <code>K</code>. A HORS-family scheme (FORS in SLH-DSA)
-        leaks security <em>gradually</em>: forgery probability climbs as
-        <code>(rK/T)<sup>K</sup></code> with every signature <code>r</code>. Jevil
-        stays negligible through the budget, then falls off a vertical cliff at
-        signature <code>n*+1</code>.
+        <code>n*</code> and <code>K</code>. For repeated use of one HORS key,
+        this chart uses <code>min(1, (rK/T)<sup>K</sup>)</code> as an illustrative
+        upper bound after <code>r</code> signatures, with <code>K</code> selections
+        from <code>T</code> values per signature. The curve can rise as the same
+        key is reused. The Jevil line sketches the paper's full construction:
+        negligible through the permitted budget and a sharp cliff when the next
+        signature supplies enough distinct evaluations.
       </p>
       <figure class="cmp-figure">
         <div id="compare" class="compare"></div>
@@ -275,9 +277,11 @@ function shell(): string {
           <span class="cmp-key cmp-key-jevil">Jevil — flat, then cliff</span>
           <span class="cmp-note"><strong>Classical schematic.</strong> The two
           lines are not on comparable footings: the soft curve is the HORS bound
-          <em>evaluated at this demo's tiny <code>T</code></em> (real FORS uses a
-          far larger <code>T</code>, so its slope stays low much longer), while the
-          Jevil line is the paper's claim for its full construction. The Jevil line
+          evaluated at the selected teaching parameters. It models reuse exposure. In SLH-DSA,
+          <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205 §9</a>
+          selects a FORS key using part of the message digest. This curve does
+          not estimate SLH-DSA security across signatures. The Jevil line sketches
+          the paper's claim for its full construction. The Jevil line
           is drawn along the axis because a ~2<sup>&minus;124</sup> probability is
           <em>negligible, not zero</em> — on a linear axis nothing else would be
           visible. The figure shows the shape of the two failure modes; it is
@@ -355,7 +359,7 @@ function shell(): string {
           <dt>Budget <code>n*</code></dt>
           <dd>How many signatures this key can safely produce before failing.</dd>
           <dt>HORS</dt>
-          <dd>&ldquo;Hash to Obtain a Random Subset&rdquo; — the scheme family where each signature reveals a hash-selected subset of secret values. FORS, inside SLH-DSA / SPHINCS+, is the <em>soft</em>-failing cousin.</dd>
+          <dd>&ldquo;Hash to Obtain a Random Subset&rdquo; — the scheme family where each signature reveals a hash-selected subset of secret values. FORS inside SLH-DSA / SPHINCS+ uses related hash-based techniques. SLH-DSA selects the FORS key as part of signing.</dd>
           <dt>Out-of-domain (OOD) point</dt>
           <dd>One free evaluation of <code>f</code> published in the key — it counts as a revealed point, but it does not move the cliff, which sits at <code>n*+1</code> with or without it.</dd>
           <dt>Degree <code>D</code> &middot; coefficients</dt>
@@ -382,7 +386,7 @@ function shell(): string {
         <a class="related-card" href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/" target="_blank" rel="noopener">
           <strong>Dilithium Seal</strong><span>ML-DSA lattice signatures, end to end.</span></a>
         <a class="related-card" href="https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/" target="_blank" rel="noopener">
-          <strong>SPHINCS Ledger</strong><span>SLH-DSA / FORS &mdash; the <em>soft</em>-degradation counterpoint.</span></a>
+          <strong>SPHINCS Ledger</strong><span>SLH-DSA / FORS &mdash; a standardized stateless hash-based signature.</span></a>
         <a class="related-card" href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/" target="_blank" rel="noopener">
           <strong>Kyber Vault</strong><span>ML-KEM key encapsulation, visualized.</span></a>
         <a class="related-card" href="https://crypto-lab.systemslibrarian.dev/" target="_blank" rel="noopener">
