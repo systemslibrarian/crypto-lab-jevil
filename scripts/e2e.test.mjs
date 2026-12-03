@@ -469,7 +469,7 @@ for (const [nStar, K] of [[1, 2], [3, 3], [5, 4], [1, 16], [7, 2]]) {
   check(`${tag}: meter needs D+1 points`, s.needed === s.D + 1, `needed=${s.needed}`);
   check(`${tag}: a fresh key already holds the 1 free OOD point`, s.distinct === 1);
   check(`${tag}: comparison chart is drawn against the same n*`,
-    new RegExp(`through signature ${nStar},.*signature ${nStar + 1}\\.`).test(s.cmpAria),
+    new RegExp(`through signature ${nStar},.*worst-case cliff at signature ${nStar + 1} when enough distinct evaluations are available\\.`).test(s.cmpAria),
     s.cmpAria.slice(-70));
 }
 
