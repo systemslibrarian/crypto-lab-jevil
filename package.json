@@ -13,12 +13,12 @@
     "verify": "tsx scripts/verify.ts"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "playwright": "^1.61.1",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0"
