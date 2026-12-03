@@ -5,6 +5,10 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');
   const panel = page.locator('#panel-compare');
+  const domain = panel.locator('#compare-domain');
+  await expect(domain).toHaveText('T = 24');
+  await expect(panel).toContainText('reference configuration');
+  await expect(panel.locator('.cmp-note code sup').filter({ hasText: /^30$/ })).toBeVisible();
   await expect(panel).toContainText('repeated use of one HORS key');
   await expect(panel).toContainText('does not estimate SLH-DSA security across signatures');
   await expect(panel.getByRole('img')).toHaveAccessibleName(/classical upper bound for repeated use of one HORS key/);
@@ -13,7 +17,9 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
 
   const before = await panel.locator('.cmp-soft').getAttribute('d');
   await page.locator('#sel-nstar').selectOption('1');
+  await expect(domain).toHaveText('T = 24');
   await page.locator('#btn-gen').click();
+  await expect(domain).toHaveText('T = 12');
   await expect.poll(() => panel.locator('.cmp-soft').getAttribute('d')).not.toBe(before);
   const scan = await new AxeBuilder({ page }).include('#panel-compare')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

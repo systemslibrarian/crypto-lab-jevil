@@ -277,7 +277,10 @@ function shell(): string {
           <span class="cmp-key cmp-key-jevil">Jevil — flat, then cliff</span>
           <span class="cmp-note"><strong>Classical schematic.</strong> The two
           lines are not on comparable footings: the soft curve is the HORS bound
-          evaluated at the selected teaching parameters. It models reuse exposure. In SLH-DSA,
+          evaluated with a teaching position space of <code id="compare-domain">—</code>.
+          Jevil’s paper uses <code>T = 2<sup>30</sup></code> at its reference configuration
+          (<code>n* = 1023</code>, <code>K = 16</code>, §7.3). The soft curve models reuse exposure.
+          In SLH-DSA,
           <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205 §9</a>
           selects a FORS key using part of the message digest. This curve does
           not estimate SLH-DSA security across signatures. The Jevil line sketches
@@ -510,6 +513,7 @@ async function doGenerate() {
   $("#panel-recover").classList.add("hidden");
   // Soft-vs-sharp comparison depends only on the chosen params.
   $("#compare").innerHTML = renderCompare(key.params);
+  $("#compare-domain").textContent = `T = ${key.params.T}`;
   syncPendingParams();
   update();
 }

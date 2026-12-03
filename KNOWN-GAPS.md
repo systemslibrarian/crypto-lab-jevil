@@ -122,12 +122,12 @@ spec `n*=1, K=16 → D=31`.
   arithmetization-friendly hash inside the commitment layer; with no commitment
   implemented, that hash has nothing to do here. No tag-padding / length-encoding
   details of `H_xof` are modeled either.
-- **The soft-vs-sharp chart uses the classic HORS bound.** Panel 06 plots a
-  soft few-time scheme's forgery probability as `(r·K / T)^K` after `r`
-  signatures — the standard HORS/FORS bound — against Jevil's step function
-  (negligible through `n*`, then 1 at `n*+1`). Both use the demo's live `K`/`T`.
-  Real FORS uses a far larger `T`, so its slope stays low much longer; the small
-  demo `T` only makes the curve's *shape* (gradual vs vertical) legible. The
+- **The soft-vs-sharp chart uses the classic HORS bound.** Panel 06 plots the
+  illustrative classical upper bound `min(1, (r·K / T)^K)` after `r` signatures
+  from one HORS key, using the demo’s live `K` and `T = 2M`. The Jevil line
+  sketches the paper’s full construction. Its reference configuration
+  uses `T = 2^30` at `n* = 1023` and `K = 16` (paper §7.3). The chart does not
+  estimate the security of FORS within SLH-DSA across signatures. The
   `~2^-124` floor below the cliff is asserted, not drawn to scale — the Jevil
   line sits **on** the axis because `2^-124` is negligible, not zero, and nothing
   smaller than a pixel is visible on a linear axis. The two lines are also not on
