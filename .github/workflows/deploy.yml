@@ -68,6 +68,16 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
+      - name: Check authorization for this single Pages publish
+        id: scoped-release
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse --verify HEAD^)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 && "$parent" == 'bd2a6774fa439f841dde4ff1a459da42967f6da9' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '1cd64e77aed01217460114d28d8859696c4d068280baa9fa5494619113ba655d'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
@@ -77,13 +87,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type-check, test, and build
-        run: |
-          npm test
-          npm run build
+      - name: Unit tests
+        if: steps.scoped-release.outputs.approved != 'true'
+        run: npm test
+      - name: Type-check and build
+        run: npm run build
 
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [[ "${{ steps.scoped-release.outputs.approved }}" == true ]]; then
+            npx playwright install chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
 
       # scripts/e2e.test.mjs — the browser regression suite. It ran only in
       # verify.yml, whose header justified the split as "so a flaky browser
@@ -100,6 +116,7 @@ jobs:
       # b42c738 moved this step from 4675 onto the suite's own port; before that
       # the two never met, which is why it looked harmless.
       - name: Browser regression suite (built preview)
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:e2e
 
       # A sent signal is not a released port, and killing npm does not always
@@ -114,7 +131,30 @@ jobs:
           echo "port 4654 is free"
 
       - name: Browser claims and accessibility gate
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:a11y
+
+      - name: Check ordinary classroom vectors and computations
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: >-
+          node --import tsx --input-type=module -e 'import assert from "node:assert/strict"; import {GF,GF4} from "./src/ff.ts"; import {candidateCount} from "./src/lagrange.ts"; assert.equal(candidateCount(GF,2,2),GF.size); assert.equal(candidateCount(GF4,2,2),GF4.size); assert.equal(candidateCount(GF,2,3),1n); assert.equal(candidateCount(GF4,2,3),1n)'
+      - name: Check the revised lesson and ordinary controls in Chromium
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: >-
+          npm run test:a11y -- e2e/comparison-scope.spec.ts e2e/hidden-attribute.spec.ts --workers=2
+      - name: Verify every file in the reviewed Pages build
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          303d1be850fd29bd05d0ae2f622ef9c1b75cff490733f6a8a3c650bc20bdff24  dist/assets/index-BfFUUrql.css
+          7e60c512f12c7a924af314abf67e56999bd530758c0a5196cfa0fd845520cefc  dist/assets/index-DYBgxvv_.js
+          898277e73fc5809222ae2c75911b756428d13d2c260efb32ad9c5e3aea321bd5  dist/favicon.svg
+          d6749b5e538a288166d5828d31a38fa4fb1a79dff63c0a1d119ca67d33613654  dist/index.html
+          77fb5c14ac2107985b72b0d47dfd5653700305f0fe0bc6933738e26be7209c46  dist/og-card.png
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

@@ -243,11 +243,13 @@ function shell(): string {
       </p>
       <div id="ledger-out" class="ledger-out"><p class="muted">No signatures yet.</p></div>
       <div class="export-row">
-        <button id="btn-export" class="btn">Export public recovery transcript &amp; check</button>
+        <button id="btn-export" class="btn" aria-describedby="export-disclosure">Export public recovery transcript &amp; check</button>
         <p class="export-hint">
-          Downloads only public data (params, OOD pair, revealed points, key
-          fingerprint — <strong>no secret</strong>), then re-checks it here. It
-          audits <em>interpolation and fingerprint consistency</em> — not which
+          <span id="export-disclosure">The file stores public evaluations, parameters,
+          and the key fingerprint. <strong>At the recovery threshold, those evaluations
+          disclose the demo’s secret polynomial.</strong> Treat the file as classroom
+          evidence.</span> The browser checks <em>interpolation and fingerprint
+          consistency</em> — not which
           messages were signed, how many signing operations produced the points,
           or that they came from accepted signatures. Audit it yourself offline:
           <code>npm run verify &lt;file&gt;</code>, or

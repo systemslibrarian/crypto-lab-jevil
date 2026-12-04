@@ -25,3 +25,16 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the export control describes what threshold data discloses', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const ledger = page.locator('#panel-ledger');
+  const exportButton = ledger.getByRole('button', { name: 'Export public recovery transcript & check' });
+  await expect(exportButton).toHaveAccessibleDescription(/those evaluations disclose the demo’s secret polynomial/);
+  await expect(ledger.locator('#export-disclosure')).toBeVisible();
+  await expect(ledger.getByRole('status')).toBeEmpty();
+  const scan = await new AxeBuilder({ page }).include('#panel-ledger')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

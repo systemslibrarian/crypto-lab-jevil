@@ -64,10 +64,13 @@ controls are the budget `n*`, the positions-per-signature `K`, the **field**
 (honest, or a malicious uncommitted higher-degree key that escapes the cliff —
 showing what the zk-WHIR commitment prevents).
 
-**Auditable, not just convincing.** Use **Export public recovery transcript** to
-download a JSON file containing *only public data* — params, the OOD pair, the
-deduplicated revealed points, and a binding fingerprint of the key (no secret).
-Anyone can then reconstruct the key from that file alone:
+**Export public recovery transcript** saves the parameters, the out-of-domain
+evaluation, the deduplicated revealed points, and a fingerprint of the
+coefficients. The file omits the seed and coefficient list. For a demo polynomial
+of degree at most `D`, a transcript with `D+1` distinct evaluations nevertheless
+discloses that polynomial. A transcript below the threshold leaves multiple
+polynomials consistent with its evaluations. The checker reports which case
+applies:
 
 ```bash
 # internal consistency only — the fingerprint compared against is IN the file
@@ -91,10 +94,10 @@ A malicious/over-degree transcript, a tampered point, or any of seventeen
 malformed-field cases is refused with a structured code (`BAD_PARAMS`,
 `BAD_OOD`, `FINGERPRINT_MISMATCH`, `ANCHOR_MISMATCH`, …).
 
-The file is a **recovery** transcript, not a signature ledger: it shows that the
-included public points suffice to reconstruct the key. It does not record which
-messages were signed, how many signing operations produced the points, or which
-points belonged to which signature.
+The file records evaluation evidence. At the threshold, those evaluations are
+sufficient to reconstruct the demo polynomial. The transcript does not record
+which messages were signed, how many signing operations produced the points, or
+which points belonged to each signature.
 
 ## What Can Go Wrong
 
