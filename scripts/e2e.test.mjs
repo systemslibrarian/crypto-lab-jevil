@@ -593,8 +593,8 @@ const panelFingerprint = (await page.textContent("#key-fingerprint")).trim();
 check("the key panel shows the full 64-hex public fingerprint",
   /^[0-9a-f]{64}$/.test(panelFingerprint), panelFingerprint.slice(0, 20));
 const anchoredCli = runVerifyCli(good.file, panelFingerprint);
-check("`npm run verify --expected-fingerprint` (from the panel) reports VERIFIED",
-  anchoredCli.code === 0 && /✓ VERIFIED against the expected public key/.test(anchoredCli.out),
+check("`npm run verify --expected-fingerprint` (from the panel) reports a coefficient fingerprint match",
+  anchoredCli.code === 0 && /✓ COEFFICIENT FINGERPRINT MATCH/.test(anchoredCli.out),
   `exit=${anchoredCli.code}`);
 // …and a wrong anchor must be refused, or the flag would be decoration.
 const wrongAnchor = "0".repeat(64);

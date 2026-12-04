@@ -15,9 +15,8 @@
 //     a key whose hash is the hash in the same file — internal consistency. A
 //     transcript exported from any other key passes identically (measured), so
 //     this says nothing about provenance.
-//   - With --expected-fingerprint, taken from the key panel or any source other
-//     than this file, a match additionally proves the transcript belongs to that
-//     advertised public key.
+//   - With --expected-fingerprint from an independent source, a match
+//     authenticates the coefficient fingerprint, subject to trust in that source.
 import { readFileSync } from "node:fs";
 import { verifyTranscript } from "../src/jevil";
 
@@ -50,14 +49,14 @@ if (!r.ok) {
   console.log(`\n✗ NOT VERIFIED [${r.code}] — ${r.reason}`);
 } else if (r.anchored) {
   console.log(
-    `\n✓ VERIFIED against the expected public key [${r.code}] — ${r.reason}`,
+    `\n✓ COEFFICIENT FINGERPRINT MATCH [${r.code}] — ${r.reason}`,
   );
 } else {
   console.log(`\n~ INTERNALLY CONSISTENT [${r.code}] — ${r.reason}`);
   console.log(
-    "  This is NOT proof the transcript belongs to any particular key. Re-run with\n" +
-      "  --expected-fingerprint <fp>, using a fingerprint you obtained independently\n" +
-      "  of this file, to make that claim.",
+    "  To compare with a separately trusted fingerprint, re-run with\n" +
+      "  --expected-fingerprint <fp>.",
   );
 }
+console.log("Scope: polynomial evaluations and a coefficient fingerprint. Signature verification is outside this checker.");
 process.exit(r.ok ? 0 : 1);

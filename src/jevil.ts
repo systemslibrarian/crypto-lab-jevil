@@ -315,9 +315,8 @@ function fail(code: VerifyCode, reason: string, distinct = 0, needed = 0): Verif
  *     manufacture this: generate any key, export its transcript, and it passes.
  *     Measured: a transcript exported from a completely different key verifies.
  *
- *   anchored — the recovered key also matches an `expectedFingerprint` the
- *     caller obtained from somewhere other than this file. Only this shows the
- *     transcript belongs to a particular advertised public key.
+ *   anchored — the reconstructed coefficient vector also matches an
+ *     `expectedFingerprint` the caller obtained independently of this file.
  *
  * Every self-describing field is now checked. Previously 10 of 11 tampered
  * fields still verified: `ood`, `version`, `field`, `rootHint`, `nStar`, `M`,
@@ -427,24 +426,30 @@ export function verifyTranscript(t: Transcript, expectedFingerprint?: string): V
     };
   }
 
+  for (const point of distinct.slice(needed)) {
+    if (!F.eq(evalPoly(F, recovered, point.x), point.y)) {
+      return fail("BAD_POINTS", "a surplus evaluation does not match the interpolated polynomial", distinct.length, needed);
+    }
+  }
+
   if (expectedFingerprint !== undefined) {
     if (recoveredFingerprint !== expectedFingerprint) {
       return {
         ok: false, anchored: false, code: "ANCHOR_MISMATCH",
-        reason: "the recovered key does not match the expected fingerprint you supplied — this transcript belongs to a different key",
+        reason: "the reconstructed coefficients do not match the expected fingerprint",
         recoveredFingerprint, distinct: distinct.length, needed,
       };
     }
     return {
       ok: true, anchored: true, code: "OK_ANCHORED",
-      reason: "recovered key matches the expected fingerprint supplied independently of this file",
+      reason: "all evaluations fit the reconstructed polynomial and its coefficient fingerprint matches the independently supplied value",
       recoveredFingerprint, distinct: distinct.length, needed,
     };
   }
 
   return {
     ok: true, anchored: false, code: "OK_INTERNALLY_CONSISTENT",
-    reason: "internally consistent: these points interpolate to a key whose hash equals the fingerprint stored in this same file (supply an expected fingerprint to anchor it to a known public key)",
+    reason: "all evaluations fit the reconstructed polynomial and its coefficient fingerprint matches the value stored in this file",
     recoveredFingerprint, distinct: distinct.length, needed,
   };
 }

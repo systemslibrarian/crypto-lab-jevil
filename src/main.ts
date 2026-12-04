@@ -497,13 +497,13 @@ async function doGenerate() {
       own (paper, proof of Theorem 2).
     </p>
     <p class="fp-line">
-      Public key fingerprint&nbsp;
+      Coefficient fingerprint&nbsp;
       <code id="key-fingerprint" class="fp-value">${key.fingerprint}</code>
-      &mdash; a binding hash of the coefficient vector, published with the key.
-      This is the <strong>trust anchor</strong>: an offline verifier that has this
-      value from an independent source can tell whether a transcript really
-      belongs to <em>this</em> key. A transcript checked only against the copy
-      inside its own file proves consistency, not provenance.
+      &mdash; a hash of the coefficient vector, published with the demo key.
+      A trusted copy lets the offline checker compare the reconstructed
+      coefficients with the expected vector. The checker also checks that every
+      listed evaluation fits the polynomial. Signature verification is outside
+      its scope.
     </p>
     ${secretLine}`;
 
@@ -588,8 +588,8 @@ function doExport() {
     // "Verified" claims a provenance the check does not establish.
     el.className = "hint export-ok";
     el.innerHTML =
-      `&#10003; <strong>Internally consistent.</strong> The key was reconstructed from ` +
-      `${r.distinct} public points, and its hash equals the fingerprint stored in the same file ` +
+      `&#10003; <strong>Internally consistent.</strong> All ${r.distinct} public points fit the reconstructed polynomial. ` +
+      `Its coefficient hash equals the fingerprint stored in this file ` +
       `(<code>${transcript.fingerprint.slice(0, 16)}…</code>). That proves recovery came from ` +
       `public data &mdash; <strong>not</strong> that this file belongs to the key above; a transcript ` +
       `exported from any other key passes this same check. Anchor it by running ` +

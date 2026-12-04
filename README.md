@@ -87,8 +87,11 @@ npm run verify path/to/jevil-transcript.json --expected-fingerprint <64 hex>
   is a computation, not a stored answer. It does **not** prove the file belongs
   to any particular key: a transcript exported from a completely different key
   passes identically, which this repo's own test suite demonstrates.
-- `✓ VERIFIED against the expected public key` requires `--expected-fingerprint`
-  from an independent source, and is the only result that speaks to provenance.
+- `✓ COEFFICIENT FINGERPRINT MATCH` means every evaluation fits the reconstructed
+  polynomial and its coefficient hash matches `--expected-fingerprint`. Treat
+  that value as an anchor only if you obtained it from a trusted source. The
+  check covers polynomial evaluations and the coefficient vector. Signature
+  verification is outside its scope.
 
 A malicious/over-degree transcript, a tampered point, or any of seventeen
 malformed-field cases is refused with a structured code (`BAD_PARAMS`,
