@@ -246,8 +246,8 @@ function shell(): string {
         <button id="btn-export" class="btn" aria-describedby="export-disclosure">Export public recovery transcript &amp; check</button>
         <p class="export-hint">
           <span id="export-disclosure">The file stores public evaluations, parameters,
-          and the key fingerprint. <strong>At the recovery threshold, those evaluations
-          disclose the demo’s secret polynomial.</strong> Treat the file as classroom
+          and the key fingerprint. <strong>When the key has degree at most <code>D</code>,
+          <code>D+1</code> distinct evaluations disclose the demo’s secret polynomial.</strong> Treat the file as classroom
           evidence.</span> The browser checks <em>interpolation and fingerprint
           consistency</em> — not which
           messages were signed, how many signing operations produced the points,
@@ -490,11 +490,10 @@ async function doGenerate() {
     <p class="ood-line">
       Public out-of-domain freebie&nbsp; <span class="ood-pair">(z=${key.field.fmt(key.ood.x)}, f(z)=${key.field.fmt(key.ood.y)})</span>
       &mdash; one free point on <code>f</code>, baked into the public key. It is
-      not decoration: it counts as one of the <code>D+1</code> points an attacker
-      needs. It does not move the cliff, though &mdash; because <code>M</code> is
-      a multiple of <code>K</code>, <code>n*+1</code> signatures at fresh
-      positions already reveal <code>(n*+1)&middot;K = D+1</code> points on their
-      own (paper, proof of Theorem 2).
+      one of the <code>D+1</code> distinct points needed: with this public point, the
+      ledger needs one fewer distinct in-domain evaluation. This can matter when
+      positions repeat. It leaves <code>n*+1</code> as the earliest possible signature
+      number for the displayed values of K, even when every new position is fresh.
     </p>
     <p class="fp-line">
       Coefficient fingerprint&nbsp;
@@ -588,7 +587,7 @@ function doExport() {
     // "Verified" claims a provenance the check does not establish.
     el.className = "hint export-ok";
     el.innerHTML =
-      `&#10003; <strong>Internally consistent.</strong> All ${r.distinct} public points fit the reconstructed polynomial. ` +
+      `Transcript downloaded. &#10003; <strong>Internally consistent.</strong> All ${r.distinct} public points fit the reconstructed polynomial. ` +
       `Its coefficient hash equals the fingerprint stored in this file ` +
       `(<code>${transcript.fingerprint.slice(0, 16)}…</code>). That proves recovery came from ` +
       `public data &mdash; <strong>not</strong> that this file belongs to the key above; a transcript ` +
@@ -597,7 +596,7 @@ function doExport() {
       `from the key panel above, not from the file.`;
   } else {
     el.className = "hint export-bad";
-    el.innerHTML = `&#9888; <strong>Not verified</strong> [${r.code}]: ${r.reason} (${r.distinct}/${r.needed} points).`;
+    el.innerHTML = `Transcript downloaded. &#9888; <strong>Not verified</strong> [${r.code}]: ${r.reason} (${r.distinct}/${r.needed} points).`;
   }
 }
 
@@ -656,7 +655,7 @@ function update() {
     status.innerHTML =
       `&#9888; <strong>Cliff fired — but the key escaped.</strong> ${cliff.distinct} points reached ` +
       `D+1 = ${cliff.needed}, yet the recovered degree-${key.params.D} polynomial is <em>not</em> the ` +
-      `signer's key (it is secretly degree ${key.params.D + key.degreeBoost}). The cheater oversigned and stayed hidden.`;
+      `signer's key (it is secretly degree ${key.params.D + key.degreeBoost}). The degree bound failed to describe this signer’s polynomial.`;
   } else if (cliff.reached) {
     status.className = "cliff-status danger shake";
     status.innerHTML =

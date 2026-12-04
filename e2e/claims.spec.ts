@@ -257,7 +257,7 @@ test('a malicious signer escapes the cliff, and the page says why with its own n
   expect(banner.text).toMatch(/Not verified/i);
 });
 
-test('exporting below the cliff is refused, quoting the shortfall the meter shows', async ({ page }) => {
+test('export below the cliff reports an incomplete check, quoting the shortfall', async ({ page }) => {
   await page.goto('.');
   await generate(page, { nStar: 3, K: 3 });
   await grindOnce(page);

@@ -33,7 +33,7 @@ test('the export control describes what threshold data discloses', async ({ page
   await expect(page.locator('.fp-line')).toContainText('checks that every listed evaluation fits the polynomial');
   await expect(page.locator('.fp-line')).toContainText('Signature verification is outside its scope');
   const exportButton = ledger.getByRole('button', { name: 'Export public recovery transcript & check' });
-  await expect(exportButton).toHaveAccessibleDescription(/those evaluations disclose the demo’s secret polynomial/);
+  await expect(exportButton).toHaveAccessibleDescription(/D\+1 distinct evaluations disclose the demo’s secret polynomial/);
   await expect(ledger.locator('#export-disclosure')).toBeVisible();
   await expect(ledger.getByRole('status')).toBeEmpty();
   const scan = await new AxeBuilder({ page }).include('#panel-ledger')

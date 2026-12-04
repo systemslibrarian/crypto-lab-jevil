@@ -85,13 +85,15 @@ Scheme"*, Cryptology ePrint Archive Paper 2026/1103,
   points per signature and hits the cliff in exactly `ceil(M/K) = n*+1`
   signatures (paper §5.2). (`src/jevil.ts: findDisjointMessage`)
 
-- **Auditable transcript + binding key commitment.** The public key carries a
-  binding hash commitment (SHAKE256) to the coefficient vector. **Export public
-  transcript** writes a JSON file of *only public data* (params, OOD pair,
-  revealed points, fingerprint — no secret), and an independent verifier
-  (`npm run verify <file>`) reconstructs the key from that file alone and checks
-  it against the fingerprint. Honest transcripts verify; malicious/over-degree
-  ones do not. (`src/jevil.ts: exportTranscript/verifyTranscript`, `scripts/verify.ts`)
+- **Recovery transcript and coefficient fingerprint.** The JSON export contains
+  parameters, the out-of-domain evaluation, revealed evaluations and a coefficient
+  fingerprint. It omits the seed and coefficient vector. For a polynomial of
+  degree at most `D`, the evaluations disclose the polynomial once `D+1` distinct
+  points are available. The public out-of-domain point means one fewer distinct
+  in-domain point is needed, including when some positions repeat. The offline
+  checker tests polynomial and fingerprint consistency. Signature verification
+  is outside its scope. (`src/jevil.ts: exportTranscript/verifyTranscript`,
+  `scripts/verify.ts`)
 
 You can re-run the faithfulness proof: `npm test` builds a random degree-`D`
 polynomial, samples points at `g^i`, and confirms `D+1` points recover `f`
