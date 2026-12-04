@@ -36,7 +36,7 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
-# One-time release of the named source tree. Other events stop before testing or publishing.
+# One-time release of the reviewed corrections. Later pushes and manual runs use all standard gates.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -77,30 +77,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          test "$GITHUB_EVENT_NAME" = push
-          test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          test "$(git rev-parse HEAD^)" = '0b3ee373ed1885313e24ddf86fbb2450748e8755'
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '9e462a05a69681f646088762e8d2a96deffc36c1dec13612cf452a6cf7efa459'
-          echo 'approved=true' >> "$GITHUB_OUTPUT"
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
+      - name: Type-check, test, and build
         run: |
           npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          node --import tsx --test scripts/transcript-consistency.test.ts
-          node --check scripts/e2e.test.mjs
-
-      - name: Build production files
-        run: npm run build
+          npm run build
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
@@ -120,7 +100,6 @@ jobs:
       # b42c738 moved this step from 4675 onto the suite's own port; before that
       # the two never met, which is why it looked harmless.
       - name: Browser regression suite (built preview)
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:e2e
 
       # A sent signal is not a released port, and killing npm does not always
@@ -134,24 +113,8 @@ jobs:
           fi
           echo "port 4654 is free"
 
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:a11y
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx playwright test e2e/comparison-scope.spec.ts e2e/export-disclosure.spec.ts
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          303d1be850fd29bd05d0ae2f622ef9c1b75cff490733f6a8a3c650bc20bdff24  dist/assets/index-BfFUUrql.css
-          89cc819e97ba74daa20660a04bfeb71baa8518c4d1ca64b2514ffa3c553b1318  dist/assets/index-YMqwgw6t.js
-          898277e73fc5809222ae2c75911b756428d13d2c260efb32ad9c5e3aea321bd5  dist/favicon.svg
-          fc626f6ed51e1154f7570b9217199a66fa5d2a629b92545a7afd7e511da514ec  dist/index.html
-          77fb5c14ac2107985b72b0d47dfd5653700305f0fe0bc6933738e26be7209c46  dist/og-card.png
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Browser claims and accessibility gate
+        run: npm run test:a11y
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
