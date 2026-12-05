@@ -1,6 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the glossary distinguishes Jevil’s quantum assumptions from the demo', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  await page.locator('.glossary > summary').press('Enter');
+  const glossary = page.locator('.glossary');
+  await expect(glossary.getByText('The 128-bit quantum target uses different parameters', { exact: false })).toBeVisible();
+  await expect(glossary).toContainText('conjectural quantum soundness');
+  await expect(glossary).toContainText('The classroom demo illustrates finite-field geometry.');
+  await expect(glossary).toContainText('the larger mode uses a degree-four extension');
+  await expect(glossary.getByRole('link', { name: 'Jevil preprint §6.4' })).toHaveAttribute('href', 'https://opencryptology.org/2026/1103.pdf#page=25');
+  const scan = await new AxeBuilder({ page }).include('.glossary')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the schematic scopes the curve to reuse of one HORS key', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');

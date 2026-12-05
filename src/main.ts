@@ -292,7 +292,7 @@ function shell(): string {
           visible. The figure shows the shape of the two failure modes; it is
           schematic, not measured, and does not measure a forgery probability for
           either scheme. The paper discusses quantum-query limits separately in
-          Section 6.</span>
+          <a href="https://opencryptology.org/2026/1103.pdf#page=25">Jevil preprint §6.4</a>.</span>
         </figcaption>
       </figure>
     </section>
@@ -372,11 +372,13 @@ function shell(): string {
           <dt>Lagrange interpolation</dt>
           <dd>The standard method to reconstruct the unique polynomial of degree at most <code>D</code> through <code>D+1</code> distinct points — the engine of the cliff.</dd>
           <dt>Goldilocks field</dt>
-          <dd>Arithmetic modulo the prime <code>q&#8320; = 2&#8310;&#8308; &minus; 2&#179;&#178; + 1</code>; every number here lives in it.</dd>
+          <dd>The base mode uses arithmetic modulo <code>q&#8320; = 2&#8310;&#8308; &minus; 2&#179;&#178; + 1</code>, and the larger mode uses a degree-four extension of that field.</dd>
           <dt>Forgery &middot; EUF-CMA</dt>
           <dd>Producing a valid signature on a message you were never authorized to sign. Recovering <code>f</code> supplies the evaluations; full Jevil's extractor must also recover commitment state before it can forge accepted proofs.</dd>
           <dt>Post-quantum &middot; transparent</dt>
-          <dd>Secure against quantum computers (hash-based, no number theory) and requiring no trusted setup.</dd>
+          <dd>Post-quantum describes a design intended to resist quantum adversaries under stated assumptions. Transparent means there is no trusted setup.</dd>
+          <dt>Jevil’s quantum security target</dt>
+          <dd>The 128-bit quantum target uses different parameters from the paper’s classical example. At the example’s four-element Poseidon2 capacity, the paper estimates about 2<sup>85</sup> quantum collision queries for commitment binding. The higher target depends on commitment parameters, the quantum query budget and conjectural quantum soundness for zk-WHIR. See <a href="https://opencryptology.org/2026/1103.pdf#page=25">Jevil preprint §6.4</a>. The classroom demo illustrates finite-field geometry.</dd>
           <dt>zk-WHIR commitment</dt>
           <dd>The polynomial commitment (not built in this demo) that forces even a cheating signer to use a genuine degree-<code>D</code> key.</dd>
         </dl>

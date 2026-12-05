@@ -5,8 +5,9 @@
 This repository is a polynomial geometry demo for **Jevil**. The paper proposes
 a *few-time signature* (FTS) scheme — a digital signature whose key
 is only safe to use a fixed number of times, `n*`. Its cliff target is the
-coefficient vector of a random polynomial `f` of degree at most `D` over the 64-bit
-Goldilocks field; each signature reveals `K` hash-derived evaluations of `f`
+coefficient vector of a random polynomial `f` of degree at most `D` over a
+degree-four extension of the Goldilocks field. The browser also offers a
+64-bit base-field mode. Each signature reveals `K` hash-derived evaluations of `f`
 (the HORS "hash to obtain a random subset" idea), and the public key ships one
 free out-of-domain evaluation. The paper makes a hard signing budget carry an
 observable consequence. Unlike HORS-family schemes (FORS in SLH-DSA) that degrade softly, Jevil
@@ -18,9 +19,12 @@ In the full paper, `f` alone is not yet a signing key: Corollary 1 also invokes
 the zk-WHIR knowledge extractor to recover the commitment randomness needed to
 rebuild signing state. This repo omits that proof system and demonstrates the
 polynomial cliff only.
-The full proposal is **post-quantum** (hash-based, no number-theoretic hardness)
-and **transparent** (no trusted setup). The browser illustrates the cliff
-geometry using its own point sets and encoding (see [`KNOWN-GAPS.md`](./KNOWN-GAPS.md)).
+The proposal targets **post-quantum** security and is **transparent** (no
+trusted setup). [Section 6.4 of the Jevil preprint](https://opencryptology.org/2026/1103.pdf#page=25)
+analyzes the quantum commitment and query assumptions separately from the
+classical estimate. Its 128-bit quantum target uses different parameters and
+depends on conjectural quantum soundness for zk-WHIR. The browser illustrates the
+cliff geometry using its own point sets and encoding (see [`KNOWN-GAPS.md`](./KNOWN-GAPS.md)).
 
 ## Where the Idea Could Fit
 
