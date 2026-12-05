@@ -14,6 +14,10 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
   await expect(panel.getByRole('img')).toHaveAccessibleName(/classical upper bound for repeated use of one HORS key/);
   await expect(panel.getByRole('link', { name: 'FIPS 205 §9' }))
     .toHaveAttribute('href', 'https://csrc.nist.gov/pubs/fips/205/final');
+  const stateful = page.locator('#stateful-leaf-policy');
+  await expect(stateful).toContainText('Each signature uses a fresh one-time leaf');
+  await expect(stateful).toContainText('save the next leaf index before releasing the signature');
+  await expect(stateful).toContainText('Verifying one signature does not establish whether its leaf was previously used');
 
   const before = await panel.locator('.cmp-soft').getAttribute('d');
   await page.locator('#sel-nstar').selectOption('1');

@@ -299,13 +299,13 @@ function shell(): string {
 
     <section class="prose">
       <h2>Why this matters</h2>
-      <p>
-        Stateful hash-based signatures (XMSS, LMS) are also few-time-ish: each
-        one-time key must be used <em>once</em>. But they fail <strong>silently</strong>.
-        Restore a machine from a backup, the signature counter rolls back, and the
-        same one-time key material signs two different messages — with no outward
-        sign that anything went wrong. The forgery risk is created quietly and
-        carried by everyone who trusts the key.
+      <p id="stateful-leaf-policy">
+        Stateful hash-based schemes such as XMSS and LMS use a tree public key for
+        many signatures. Each signature uses a fresh one-time leaf. The signer must
+        save the next leaf index before releasing the signature and protect that
+        state against rollback. Verifying one signature does not establish whether
+        its leaf was previously used. See <a href="https://www.rfc-editor.org/rfc/rfc8391.html#section-4.1.9">RFC 8391 §4.1.9</a>
+        and <a href="https://www.rfc-editor.org/rfc/rfc8554.html#section-5.4.1">RFC 8554 §5.4.1</a>.
       </p>
       <p>
         Jevil relocates the consequence <strong>into the cryptographic object</strong>.
