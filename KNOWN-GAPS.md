@@ -8,17 +8,11 @@ every one of them equally. At `D+1` that count collapses to one answer anyone ca
 reconstruct. That fact is implemented for real. A working signature scheme it is
 **not**.
 
-**Scope, precisely — this file used to say "information-theoretically hidden"
-without one.** That phrase is true of the *evaluation equations*. It is not true
-of this implementation's whole public key, which also publishes a 256-bit binding
-fingerprint of the coefficient vector and derives those coefficients
-deterministically from a seed. An adversary with unbounded computing power can
-enumerate the seed space and test each candidate against the published
-fingerprint. Verified in this repo's own engine: with **zero** signatures issued
-and **zero** points revealed, a brute-force search over the seed space recovered
-the exact key using only the public fingerprint. The demo's seed is now 32 bytes
-(it was 8, i.e. a 2^64 key space); unbounded means unbounded either way. Use
-three distinct words:
+**Scope.** The count applies to the public evaluations alone. The demo derives
+its coefficients from a 32-byte seed and publishes a 256-bit coefficient
+fingerprint to compare with the reconstructed vector. The paper separately
+uses a polynomial commitment and proof layer to enforce the degree bound.
+The resulting three states have different meanings:
 
 | state | means |
 |---|---|

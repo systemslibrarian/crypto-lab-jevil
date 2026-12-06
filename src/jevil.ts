@@ -41,7 +41,7 @@ export interface JevilKey<T> {
   coeffs: T[]; // THE SECRET (length M + degreeBoost)
   degreeBoost: number; // 0 = honest; >0 = malicious higher-degree key
   rootHint: string; // public per-key identifier
-  fingerprint: string; // public binding hash commitment to coeffs
+  fingerprint: string; // public fingerprint of the coefficient vector
   ood: Point<T>; // public out-of-domain freebie (z, f(z))
 }
 
@@ -62,7 +62,7 @@ export interface Signature<T> {
  * 32, not 8. An 8-byte seed made the demo's ENTIRE key space 2^64 — enumerable,
  * and directly at odds with the "~124-bit" language the page uses elsewhere.
  * Because the coefficients are derived deterministically from the seed and the
- * public key publishes a binding fingerprint of them, the seed space IS the
+ * public key publishes their fingerprint, the seed space IS the
  * search space for an unbounded adversary. The paper's secret key is 32 bytes;
  * this now matches it.
  */
@@ -112,7 +112,7 @@ export function keyGen<T>(
   // than the key advertises. Enforced, not merely improbable.
   const z = deriveOOD(F, rootHint, positionDomain(F, params.T));
   const w = evalPoly(F, coeffs, z); // f(z) — the freebie head start
-  const fingerprint = commit(F, coeffs); // public binding commitment to the key
+  const fingerprint = commit(F, coeffs); // public fingerprint of the coefficient vector
   return {
     params,
     field: F,
@@ -236,7 +236,7 @@ export function findDisjointMessage<T>(
 
 // ------------------------------------------------- auditable transcript ----
 // The transcript carries ONLY public data — params, the field id, the OOD
-// freebie, the binding key fingerprint, and the distinct revealed points. The
+// freebie, the coefficient fingerprint, and the distinct revealed points. The
 // secret coefficients are NOT included. An independent verifier (verify.ts /
 // `npm run verify`) can reconstruct the key from this alone and check it against
 // the fingerprint — proving recovery comes from public data, not a stored secret.

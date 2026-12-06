@@ -23,9 +23,12 @@ test('the glossary and figure distinguish the classroom count from a proof', asy
   await expect(page.locator('.glossary')).toContainText('maximum number of signing operations allowed by the paper’s policy');
   await expect(page.locator('.glossary')).toContainText('under its soundness assumptions');
   await expect(page.locator('.plot-caption')).toContainText('Panel 04 compares the reconstructed coefficients');
+  const cliffScope = page.locator('#panel-cliff .scope-note');
+  await expect(cliffScope).toContainText('fingerprint is a consistency check on a reconstructed coefficient vector');
+  await expect(cliffScope).toContainText('separate polynomial commitment and proof layer to enforce the degree bound');
   await expect(page.locator('.plot-caption')).not.toContainText('binding proof');
   await expect(page.locator('#panel-key')).toContainText('conditional security analysis');
-  const scan = await new AxeBuilder({ page }).include('#panel-key').include('.plot-caption').include('.glossary')
+  const scan = await new AxeBuilder({ page }).include('#panel-key').include('.plot-caption').include('.glossary').include('#panel-cliff .scope-note')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
