@@ -16,6 +16,20 @@ test('the glossary distinguishes Jevil’s quantum assumptions from the demo', a
   expect(scan.violations).toEqual([]);
 });
 
+test('the glossary and figure distinguish the classroom count from a proof', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  await page.locator('.glossary > summary').press('Enter');
+  await expect(page.locator('.glossary')).toContainText('maximum number of signing operations allowed by the paper’s policy');
+  await expect(page.locator('.glossary')).toContainText('under its soundness assumptions');
+  await expect(page.locator('.plot-caption')).toContainText('Panel 04 compares the reconstructed coefficients');
+  await expect(page.locator('.plot-caption')).not.toContainText('binding proof');
+  await expect(page.locator('#panel-key')).toContainText('conditional security analysis');
+  const scan = await new AxeBuilder({ page }).include('#panel-key').include('.plot-caption').include('.glossary')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the schematic scopes the curve to reuse of one HORS key', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');

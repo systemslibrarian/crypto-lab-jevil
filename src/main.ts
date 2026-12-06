@@ -134,10 +134,9 @@ function shell(): string {
       <p class="note">
         &#9432; <strong>Small params for visual clarity.</strong> Tiny
         <code>n*</code>/<code>K</code> keep the point count legible;
-        <code>K=16</code> is the value the paper uses &mdash; but <code>K</code>
-        alone does not make a configuration secure: the full parameter set, the
-        zk-WHIR commitment, the random-oracle encoding and the proof system do,
-        and this page ships none of the last three. <strong>Field</strong>
+        <code>K=16</code> matches one parameter from the paper. The paper’s conditional security analysis
+        also relies on its full parameter set, zk-WHIR commitment, random-oracle encoding
+        and proof system. This lesson omits those cryptographic mechanisms. <strong>Field</strong>
         swaps the 64-bit base field for a degree-4 extension
         <code>F(q₀⁴) ≈ 2²⁵⁶</code>. The demo uses its own field basis and encoding.
         <strong>Malicious</strong> models a signer the real scheme's zk-WHIR
@@ -211,9 +210,9 @@ function shell(): string {
           Red dots = points revealed by signatures. Below the cliff, several
           curves of degree at most <code>D</code> fit the same points — the secret is one of
           <span id="plot-candidates">many</span>. At <code>D+1</code> points they
-          collapse to one. The
-          curve shapes are an illustration; the binding proof is the exact
-          coefficient match in panel 04.
+          collapse to one. The curve shapes illustrate the geometry over real numbers.
+          Panel 04 compares the reconstructed coefficients to the demo’s private
+          coefficients. The full scheme uses a degree-binding commitment.
         </figcaption>
       </figure>
     </section>
@@ -362,7 +361,7 @@ function shell(): string {
           <dt>Few-time signature (FTS)</dt>
           <dd>A signature key that is only safe to use a fixed number of times.</dd>
           <dt>Budget <code>n*</code></dt>
-          <dd>How many signatures this key can safely produce before failing.</dd>
+          <dd>The maximum number of signing operations allowed by the paper’s policy. The demo creates classroom point sets and keeps counting past this budget so students can see the cliff.</dd>
           <dt>HORS</dt>
           <dd>&ldquo;Hash to Obtain a Random Subset&rdquo; — the scheme family where each signature reveals a hash-selected subset of secret values. FORS inside SLH-DSA / SPHINCS+ uses related hash-based techniques. SLH-DSA selects the FORS key as part of signing.</dd>
           <dt>Out-of-domain (OOD) point</dt>
@@ -380,7 +379,7 @@ function shell(): string {
           <dt>Jevil’s quantum security target</dt>
           <dd>The 128-bit quantum target uses different parameters from the paper’s classical example. At the example’s four-element Poseidon2 capacity, the paper estimates about 2<sup>85</sup> quantum collision queries for commitment binding. The higher target depends on commitment parameters, the quantum query budget and conjectural quantum soundness for zk-WHIR. See <a href="https://opencryptology.org/2026/1103.pdf#page=25">Jevil preprint §6.4</a>. The classroom demo illustrates finite-field geometry.</dd>
           <dt>zk-WHIR commitment</dt>
-          <dd>The polynomial commitment (not built in this demo) that forces even a cheating signer to use a genuine degree-<code>D</code> key.</dd>
+          <dd>The full construction uses this commitment to bind evaluations to one polynomial of degree at most <code>D</code>, under its soundness assumptions.</dd>
         </dl>
       </details>
     </section>
