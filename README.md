@@ -68,6 +68,10 @@ controls are the budget `n*`, the positions-per-signature `K`, the **field**
 (honest, or a malicious uncommitted higher-degree key that escapes the cliff —
 showing what the zk-WHIR commitment prevents).
 
+The classroom domain uses the first `T` powers of one base-field generator,
+also embedded in the quartic mode. The paper instead specifies a multiplicative
+subgroup of exact order `T`; the classroom position set need not form a subgroup.
+
 **Export public recovery transcript** saves the parameters, the out-of-domain
 evaluation, the deduplicated revealed points, and a fingerprint of the
 coefficients. The file omits the seed and coefficient list. For a demo polynomial

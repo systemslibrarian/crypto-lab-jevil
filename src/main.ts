@@ -489,6 +489,10 @@ async function doGenerate() {
       <div class="kv"><span>domain T (demo)</span><code>${p.T}</code></div>
       <div class="kv danger-kv"><span>cliff fires at signature (fresh-position worst case)</span><code>n*+1 = ${p.nCliff}</code></div>
     </div>
+    <p class="hint" id="demo-domain-scope">The classroom positions use the first <code>T</code>
+      distinct powers of the base-field generator. The quartic mode embeds that
+      same generator in the larger field. The paper instead uses a multiplicative
+      subgroup of exactly <code>T</code> elements.</p>
     <p class="ood-line">
       Public out-of-domain freebie&nbsp; <span class="ood-pair">(z=${key.field.fmt(key.ood.x)}, f(z)=${key.field.fmt(key.ood.y)})</span>
       &mdash; one free point on <code>f</code>, baked into the public key. It is

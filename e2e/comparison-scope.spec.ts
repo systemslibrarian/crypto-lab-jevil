@@ -45,6 +45,20 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
   expect(scan.violations).toEqual([]);
 });
 
+test('the domain note distinguishes classroom powers from the paper subgroup', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const scope = page.locator('#demo-domain-scope');
+  await expect(scope).toContainText('distinct powers of the base-field generator');
+  await expect(scope).toContainText('subgroup of exactly T elements');
+  await page.locator('#sel-field').selectOption('tower');
+  await page.locator('#btn-gen').press('Enter');
+  await expect(scope).toContainText('The quartic mode embeds that same generator');
+  const scan = await new AxeBuilder({ page }).include('#demo-domain-scope')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the export control describes what threshold data discloses', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');

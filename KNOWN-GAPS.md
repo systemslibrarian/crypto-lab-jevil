@@ -62,9 +62,11 @@ Scheme"*, Cryptology ePrint Archive Paper 2026/1103,
   layer, so its exact-match verdict proves polynomial recovery, not a complete
   full-scheme signing-key extraction. (`src/jevil.ts`, `src/hash.ts`)
 - **Hash-derived positions.** Each signature reveals `K` evaluations of `f` at
-  positions `xₜ = g^{iₜ}` where the indices `iₜ` are derived from the message by
-  a random oracle — the HORS "Hash to Obtain Random Subset" idea
-  (paper Construction 2). (`src/hash.ts: derivePositions`)
+  positions `xₜ = g^{iₜ}`. The browser uses the first `T` powers of the
+  base-field generator, embedded unchanged in quartic mode. These give
+  distinct classroom coordinates. The paper specifies an exact-order-`T`
+  multiplicative subgroup and its own derivation of the indices. See
+  [Jevil, §4.3, p. 18](https://opencryptology.org/2026/1103.pdf#page=18). (`src/ff.ts`, `src/jevil.ts`, `src/hash.ts`)
 - **The out-of-domain freebie.** The public key ships one free pair `(z, f(z))`
   baked in at KeyGen (paper Construction 1, step 4). It is a genuine extra point
   on `f` and it really does count toward the cliff. (`src/jevil.ts: keyGen`)
