@@ -3,8 +3,9 @@
 ## What It Is
 
 This repository is a polynomial geometry demo for **Jevil**. The paper proposes
-a *few-time signature* (FTS) scheme — a digital signature whose key
-is only safe to use a fixed number of times, `n*`. Its cliff target is the
+a *few-time signature* (FTS) scheme with a signing budget of `n*` per key.
+[Definition 2](https://opencryptology.org/2026/1103.pdf#page=7) caps signing
+queries at that budget and defines a forgery on a previously unqueried message. Its cliff target is the
 coefficient vector of a random polynomial `f` of degree at most `D` over a
 degree-four extension of the Goldilocks field. The browser also offers a
 64-bit base-field mode. Each signature reveals `K` hash-derived evaluations of `f`
@@ -91,10 +92,9 @@ npm run verify path/to/jevil-transcript.json --expected-fingerprint <64 hex>
 **These two results say different things, and the CLI labels them differently.**
 
 - `~ INTERNALLY CONSISTENT` means the supplied points interpolate to a key whose
-  hash equals the fingerprint stored *in that same file*. It proves the recovery
-  is a computation, not a stored answer. It does **not** prove the file belongs
-  to any particular key: a transcript exported from a completely different key
-  passes identically, which this repo's own test suite demonstrates.
+  hash equals the fingerprint stored *in that same file*. A consistent file
+  from a different key can pass the same check. Identifying a specific key
+  requires an independently trusted fingerprint.
 - `✓ COEFFICIENT FINGERPRINT MATCH` means every evaluation fits the reconstructed
   polynomial and its coefficient hash matches `--expected-fingerprint`. Treat
   that value as an anchor only if you obtained it from a trusted source. The

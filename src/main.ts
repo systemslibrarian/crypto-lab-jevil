@@ -246,9 +246,9 @@ function shell(): string {
           and the key fingerprint. <strong>When the key has degree at most <code>D</code>,
           <code>D+1</code> distinct evaluations disclose the demo’s secret polynomial.</strong> Treat the file as classroom
           evidence.</span> The browser checks <em>interpolation and fingerprint
-          consistency</em> — not which
-          messages were signed, how many signing operations produced the points,
-          or that they came from accepted signatures. Audit it yourself offline:
+          consistency</em> against the fingerprint stored in the file. This check cannot
+          establish which messages were signed, how many operations produced the points,
+          or whether they came from accepted signatures. Audit it yourself offline:
           <code>npm run verify &lt;file&gt;</code>, or
           <code>npm run verify &lt;file&gt; --expected-fingerprint &lt;fp&gt;</code>
           to anchor it to a fingerprint you already trust.
@@ -357,13 +357,13 @@ function shell(): string {
         <summary>Glossary — the jargon, briefly</summary>
         <dl>
           <dt>Few-time signature (FTS)</dt>
-          <dd>A signature key that is only safe to use a fixed number of times.</dd>
+          <dd>A signature scheme with a stated per-key signing budget under its security model.</dd>
           <dt>Budget <code>n*</code></dt>
           <dd>The maximum number of signing operations allowed by the paper’s policy. The demo creates classroom point sets and keeps counting past this budget so students can see the cliff.</dd>
           <dt>HORS</dt>
           <dd>&ldquo;Hash to Obtain a Random Subset&rdquo; — the scheme family where each signature reveals a hash-selected subset of secret values. FORS inside SLH-DSA / SPHINCS+ uses related hash-based techniques. SLH-DSA selects the FORS key as part of signing.</dd>
           <dt>Out-of-domain (OOD) point</dt>
-          <dd>One free evaluation of <code>f</code> published in the key — it counts as a revealed point, but it does not move the cliff, which sits at <code>n*+1</code> with or without it.</dd>
+          <dd>One free evaluation of <code>f</code> published in the key. It reduces by one the number of distinct in-domain points needed. For the displayed <code>K</code> values, the earliest possible threshold is still signing operation <code>n*+1</code> because each operation adds at most <code>K</code> points.</dd>
           <dt>Degree <code>D</code> &middot; coefficients</dt>
           <dd>The demo's recovered secret object is a polynomial <code>f</code> of degree at most <code>D</code>. Full Jevil stores a 32-byte seed and also needs zk-WHIR commitment state to sign.</dd>
           <dt>Lagrange interpolation</dt>
@@ -371,7 +371,7 @@ function shell(): string {
           <dt>Goldilocks field</dt>
           <dd>The base mode uses arithmetic modulo <code>q&#8320; = 2&#8310;&#8308; &minus; 2&#179;&#178; + 1</code>, and the larger mode uses a degree-four extension of that field.</dd>
           <dt>Forgery &middot; EUF-CMA</dt>
-          <dd>Producing a valid signature on a message you were never authorized to sign. Recovering <code>f</code> supplies the evaluations; full Jevil's extractor must also recover commitment state before it can forge accepted proofs.</dd>
+          <dd>In the security game, a forgery is a signature that verifies on a message never submitted to the signing oracle. <a href="https://opencryptology.org/2026/1103.pdf#page=7">Jevil’s Definition 2</a> caps those signing queries at <code>n*</code>. The classroom exhibit illustrates polynomial geometry.</dd>
           <dt>Post-quantum &middot; transparent</dt>
           <dd>Post-quantum describes a design intended to resist quantum adversaries under stated assumptions. Transparent means there is no trusted setup.</dd>
           <dt>Jevil’s quantum security target</dt>
@@ -592,9 +592,8 @@ function doExport() {
     el.innerHTML =
       `Transcript downloaded. &#10003; <strong>Internally consistent.</strong> All ${r.distinct} public points fit the reconstructed polynomial. ` +
       `Its coefficient hash equals the fingerprint stored in this file ` +
-      `(<code>${transcript.fingerprint.slice(0, 16)}…</code>). That proves recovery came from ` +
-      `public data &mdash; <strong>not</strong> that this file belongs to the key above; a transcript ` +
-      `exported from any other key passes this same check. Anchor it by running ` +
+      `(<code>${transcript.fingerprint.slice(0, 16)}…</code>). A consistent transcript from a different key ` +
+      `can also pass this check. To check it against a specific key, run ` +
       `<code>npm run verify &lt;file&gt; --expected-fingerprint …</code> with the fingerprint copied ` +
       `from the key panel above, not from the file.`;
   } else {

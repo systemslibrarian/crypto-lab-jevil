@@ -90,3 +90,17 @@ test('the export control describes what threshold data discloses', async ({ page
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the glossary scopes the unforgeability game and distinguishes point and operation counts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  await page.locator('.glossary > summary').press('Enter');
+  const glossary = page.locator('.glossary');
+  await expect(glossary).toContainText('message never submitted to the signing oracle');
+  await expect(glossary).toContainText('caps those signing queries at n*');
+  await expect(glossary.getByRole('link', { name: 'Jevil’s Definition 2' }))
+    .toHaveAttribute('href', 'https://opencryptology.org/2026/1103.pdf#page=7');
+  await expect(glossary).toContainText('reduces by one the number of distinct in-domain points needed');
+  await expect(glossary).toContainText('earliest possible threshold is still signing operation n*+1');
+  await expect(page.locator('#panel-ledger .export-hint')).toContainText('fingerprint stored in the file');
+});
