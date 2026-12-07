@@ -112,17 +112,17 @@ which points belonged to each signature.
 
 ## What Can Go Wrong
 
-- **Exceeding the budget is total, not partial.** Once the distinct revealed points reach `D+1`, anyone Lagrange-interpolates the entire secret polynomial — there is no "slightly weaker" zone in the cliff geometry. Full Jevil's forgery extractor must additionally recover the zk-WHIR commitment state.
-- **No graceful degradation.** Unlike soft-failing HORS/FORS, a few-time scheme with this cliff geometry has nothing between "safe" and "fully recovered."
+- **The threshold counts distinct evaluations.** Going beyond `n*` leaves the paper’s signing allowance. In this model the polynomial becomes unique at `D+1` distinct points, so repeated coordinates can leave the threshold unmet after the budget has been passed. Full Jevil’s extractor also recovers commitment state under the paper’s assumptions.
+- **The geometry is a threshold.** Below it, multiple polynomials fit the evaluation equations. The number of candidates alone gives no security guarantee for the full scheme.
 - **Misconfigured `K` and `D` blow the cap early.** The larger `K` is relative to `D`, the fewer signatures it takes to accumulate `D+1` distinct points, so a bad parameter choice exhausts the budget faster than expected.
 - **Without the commitment binding, the cliff can be dodged.** A malicious signer using an uncommitted higher-degree key escapes recovery; this repo shows that geometry but does not implement the full zk-WHIR commitment that prevents it (see `KNOWN-GAPS.md`).
 - **"Few" must actually be enforced.** Reusing one key across contexts, or losing track of the count, can quietly cross the threshold and leak the key.
 
 ## Real-World Usage
 
-- Few-time and one-time hash-based signatures — HORS, and the FORS layer inside SLH-DSA/SPHINCS+ (FIPS 205) — are deployed where post-quantum, setup-free signatures are needed.
+- SLH-DSA ([FIPS 205 §3](https://doi.org/10.6028/NIST.FIPS.205)) standardizes a stateless hash-based signature using the few-time FORS component. HORS serves as the research comparison in this lesson.
 - Hash-based signatures rest only on the security of hash functions, with no number-theoretic assumption for a quantum computer to break, which is why they anchor conservative PQ signature standards.
-- Hard signing-cap semantics map to real needs: firmware-release budgets, attestation limits, and ephemeral signers that must self-enforce a usage count.
+- The [Jevil preprint’s introduction](https://opencryptology.org/2026/1103.pdf#page=2) motivates the research with firmware-release budgets, attestation limits and ephemeral signers. Production usage controls still need to enforce the policy, and relying parties need a response if the signing key is exposed.
 - The Goldilocks field (`2⁶⁴ − 2³² + 1`) used here is common in modern hash-based and STARK-friendly constructions because its arithmetic is fast.
 
 ## How to Run Locally

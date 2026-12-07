@@ -304,22 +304,22 @@ function shell(): string {
         its leaf was previously used. See <a href="https://www.rfc-editor.org/rfc/rfc8391.html#section-4.1.9">RFC 8391 §4.1.9</a>
         and <a href="https://www.rfc-editor.org/rfc/rfc8554.html#section-5.4.1">RFC 8554 §5.4.1</a>.
       </p>
-      <p>
-        Jevil relocates the consequence <strong>into the cryptographic object</strong>.
-        Oversigning doesn't fail quietly and against the verifier — it fails
-        <strong class="danger-text">loudly and against the signer</strong>. The
-        moment the cliff is reached, the secret polynomial becomes computable by
-        anyone watching. In the full construction, the paper's extractor also
-        recovers the commitment state needed to sign. The penalty lands on the
-        party that broke the rule. An operator still needs a usage policy that
-        stops the signer at <code>n*</code>.
+      <p id="jevil-budget-policy">
+        The paper designs a <strong>public failure threshold</strong>. When the
+        distinct-point threshold is reached, the polynomial is exposed. In the
+        full construction, the paper also proves recovery of commitment state
+        under its stated assumptions. Relying parties then lose confidence that
+        a newly presented signature came from the original signer. An operator
+        still needs a usage policy that stops signing at <code>n*</code>. The
+        browser counts distinct evaluation points, and one valid signature on
+        its own cannot establish how many operations the signer performed.
       </p>
       <p>The paper proposes research applications with hard signing budgets.</p>
       <ul>
         <li><strong>Firmware vendors</strong> capping the number of signed releases per key.</li>
         <li><strong>Per-tenure attestation budgets</strong> — an authority that may attest only <code>n*</code> times.</li>
         <li><strong>Ephemeral session signers</strong> that stop when their signing budget is exhausted.</li>
-        <li><strong>Audit-budgeted credentials</strong> where exceeding the budget must be undeniable.</li>
+        <li><strong>Audit-budgeted credentials</strong> where separate records can track the usage limit.</li>
       </ul>
       <p class="claim">
         Per the paper's Table 1, Jevil is &mdash; <em>to the author's

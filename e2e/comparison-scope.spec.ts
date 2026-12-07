@@ -104,3 +104,16 @@ test('the glossary scopes the unforgeability game and distinguishes point and op
   await expect(glossary).toContainText('earliest possible threshold is still signing operation n*+1');
   await expect(page.locator('#panel-ledger .export-hint')).toContainText('fingerprint stored in the file');
 });
+
+test('the budget explanation includes relying parties and separate usage controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const policy = page.locator('#jevil-budget-policy');
+  await expect(policy).toContainText('distinct-point threshold');
+  await expect(policy).toContainText('Relying parties then lose confidence');
+  await expect(policy).toContainText('needs a usage policy that stops signing at n*');
+  await expect(policy).toContainText('one valid signature on its own cannot establish how many operations');
+  const scan = await new AxeBuilder({ page }).include('#jevil-budget-policy')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
