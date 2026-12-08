@@ -110,12 +110,10 @@ spec `n*=1, K=16 → D=31`.
   advertised cliff (`D+1` points) the interpolated degree-`D` polynomial is the
   *wrong* one and the key stays hidden — the cheater oversigns with impunity.
   The commitment is exactly what forbids this. (`src/jevil.ts` `degreeBoost`.)
-  We *do* publish a binding hash commitment (the key fingerprint, above), and the
-  verifier uses it to **detect** a recovered key that doesn't match — but a hash
-  commitment only binds the coefficient vector; it cannot prove an evaluation is
-  consistent with a degree-`D` polynomial without revealing the key. That
-  succinct, zero-knowledge evaluation-binding is what WHIR provides and what this
-  demo does not implement.
+  The coefficient fingerprint lets the classroom checker compare a reconstructed
+  coefficient vector against an expected digest. It supplies no proof that an
+  evaluation is consistent with the advertised degree. The full scheme’s
+  polynomial commitment and proof handle that check.
 - **Poseidon2 inside the (absent) commitment.** The paper also uses an
   arithmetization-friendly hash inside the commitment layer; with no commitment
   implemented, that hash has nothing to do here. No tag-padding / length-encoding
@@ -163,9 +161,9 @@ spec `n*=1, K=16 → D=31`.
 - **A transcript that verifies with no `--expected-fingerprint` proves only
   internal consistency.** The fingerprint it checks against lives in the same
   file. Measured: a transcript exported from a completely different key passes
-  the unanchored check identically. Supplying `--expected-fingerprint` from an
-  independent source is what turns the result into a statement about provenance,
-  and the CLI and the page now label the two outcomes differently.
+  the unanchored check identically. Supplying `--expected-fingerprint` from a trusted
+  source checks the coefficient vector against that expected digest. The match
+  leaves signer identity, signature validity and ledger history unverified.
 - **No signature serialization.** Real Jevil signatures are ~40 KB–500 KB
   (commitment openings); we keep evaluations as field elements in memory.
 - **No formal security machinery.** No EUF-CMA hardness argument, no

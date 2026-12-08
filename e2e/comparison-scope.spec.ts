@@ -154,3 +154,21 @@ test('the budget explanation includes relying parties and separate usage control
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('sampling and wire format stay scoped to classroom values', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const format = page.locator('#demo-format-scope');
+  await expect(format).toBeVisible();
+  await expect(format).toContainText('decimal coordinates and illustrative SHAKE256 sampling');
+  await expect(format).toContainText('length-prefixed hash inputs and rejection sampling');
+  await expect(format.getByRole('link', { name: /Jevil preprint/ })).toHaveAttribute('href', 'https://opencryptology.org/2026/1103.pdf#page=10');
+  await expect(page.locator('#panel-sign')).toContainText('regardless of repeats');
+  await page.locator('#sel-field').selectOption('tower');
+  await page.locator('#btn-gen').press('Enter');
+  await expect(format).toBeVisible();
+
+  const scan = await new AxeBuilder({ page }).include('#panel-key').include('#panel-sign')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

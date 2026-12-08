@@ -151,14 +151,11 @@ function shell(): string {
       <p class="panel-intro">
         The controls produce point sets, without an accepted Jevil signature.
         Each demo signing action reveals <code>K</code> evaluations of <code>f</code> at
-        hash-derived positions. Honest signing takes whatever the message hashes
-        to — and often re-hits positions it has used before, so an honest signer
-        can sign well past <code>n*</code> times before nearing the cliff. The
-        <span class="danger-text">grind</span> is the <strong>adversarial worst
-        case</strong>: an attacker picks messages whose positions are all
-        <em>fresh</em>, packing the ledger as fast as possible to reach the cliff
-        in exactly <code>n*+1</code> signatures. That worst case is what
-        <code>n*</code> budgets for.
+        hash-derived positions. Repeated positions leave the distinct-point count
+        unchanged, so the operation count can pass <code>n*</code> before this
+        classroom ledger reaches the cliff. In the full scheme, the signer must
+        stop at <code>n*</code> regardless of repeats. The adversarial comparison
+        illustrates the earliest possible cliff when enough new positions appear.
       </p>
       <div class="controls">
         <label class="ctrl-msg">Message to sign
@@ -502,6 +499,12 @@ async function doGenerate() {
       distinct powers of the base-field generator. The quartic mode embeds that
       same generator in the larger field. The paper instead uses a multiplicative
       subgroup of exactly <code>T</code> elements.</p>
+    <p class="hint" id="demo-format-scope">This classroom key uses the demo’s field basis,
+      decimal coordinates and illustrative SHAKE256 sampling. Reducing random words
+      modulo a field or domain size can give some outcomes extra preimages.
+      The paper specifies a canonical binary format, length-prefixed hash inputs
+      and rejection sampling. These classroom values cannot be used as Jevil keys
+      or signatures. <a href="https://opencryptology.org/2026/1103.pdf#page=10">Jevil preprint §§3.3–3.4</a></p>
     <p class="ood-line">
       Public out-of-domain freebie&nbsp; <span class="ood-pair">(z=${key.field.fmt(key.ood.x)}, f(z)=${key.field.fmt(key.ood.y)})</span>
       &mdash; one free point on <code>f</code>, baked into the public key. It is

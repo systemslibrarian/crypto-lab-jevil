@@ -1,21 +1,17 @@
-// src/hash.ts — random oracle via SHAKE256 (the paper's H_xof, Table 6).
-//
-// SHAKE256 is an extendable-output function, so we hash `tag | inputs` once and
-// squeeze as many bytes as we need. All derivations are domain-separated with
-// the paper's tag names. Field elements are built from the squeezed bytes via
-// the active Field's `fromWords`, so this layer works over the base field or the
-// quartic tower unchanged.
+// Classroom SHAKE256 derivation. This uses demo-specific input packing and
+// modular reduction, while the paper specifies length-prefixed inputs and
+// rejection sampling. Field elements are built with the selected Field.
 
 import { shake256 } from "@noble/hashes/sha3.js";
 import { Q0, mod } from "./field";
 import type { Field } from "./ff";
 
-// Paper tag names (Table 6), used for domain separation.
+// Demo tags inspired by the paper’s domain separation labels.
 export const TAG_SEED = "JV-SEED"; // secret polynomial coefficients
 export const TAG_OOD = "JV-OOD"; // out-of-domain freebie point
 export const TAG_POSN = "JV-POSN"; // signature position indices
 export const TAG_ROOT = "JV-ROOT"; // public per-key root hint
-export const TAG_COMMIT = "JV-COMMIT"; // binding hash commitment to the key
+export const TAG_COMMIT = "JV-COMMIT"; // classroom coefficient fingerprint
 
 const enc = new TextEncoder();
 
@@ -53,12 +49,8 @@ export function hashId(seed: string): string {
     .join("");
 }
 
-/**
- * A binding hash commitment to a coefficient vector: SHAKE256 over the
- * serialized coefficients. This is a real *binding* commitment (it pins down the
- * exact vector), published in the public key so an external verifier can confirm
- * a recovered key matches. It is NOT the paper's zk-WHIR commitment, which also
- * binds *evaluations* succinctly and in zero knowledge — see KNOWN-GAPS.md.
+/** Compare the reconstructed classroom coefficient vector with a digest.
+ * The fingerprint provides no degree or evaluation proof.
  */
 export function commit<T>(F: Field<T>, coeffs: T[]): string {
   const parts = coeffs.flatMap((c) => F.serialize(c));
