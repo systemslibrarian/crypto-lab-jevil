@@ -131,6 +131,7 @@ function shell(): string {
         <button id="btn-gen" class="btn btn-primary">Generate key</button>
       </div>
       <p id="param-pending" class="note pending hidden" role="status" aria-live="polite"></p>
+      <p id="key-generation-status" class="hint" role="status"></p>
       <p class="note">
         &#9432; <strong>Small params for visual clarity.</strong> Tiny
         <code>n*</code>/<code>K</code> keep the point count legible;
@@ -457,8 +458,16 @@ async function doGenerate() {
   const F: Field<any> = $<HTMLSelectElement>("#sel-field").value === "tower" ? GF4 : GF;
   const malicious = $<HTMLSelectElement>("#sel-signer").value === "malicious";
   const boost = malicious ? 1 : 0;
-  const seed = randomSeed();
-  key = await keyGen(F, nStar, K, seed, boost);
+  const generationStatus = $("#key-generation-status");
+  generationStatus.textContent = "Generating a classroom key…";
+  try {
+    key = await keyGen(F, nStar, K, randomSeed(), boost);
+  } catch {
+    generationStatus.textContent = key
+      ? "Key generation failed. The previous key and its results are still active. Retry Generate key."
+      : "Key generation failed. Retry Generate key before using the lesson.";
+    return;
+  }
   ledger = new Ledger(key);
   grindNonce = 0;
 
@@ -484,8 +493,11 @@ async function doGenerate() {
       <div class="kv"><span>coefficients M = (n*+1)&middot;K</span><code>${p.M}</code></div>
       <div class="kv"><span>degree D = M&minus;1</span><code>${p.D}</code></div>
       <div class="kv"><span>domain T (demo)</span><code>${p.T}</code></div>
-      <div class="kv danger-kv"><span>cliff fires at signature (fresh-position worst case)</span><code>n*+1 = ${p.nCliff}</code></div>
+      <div class="kv danger-kv"><span>earliest operation that could supply enough distinct points</span><code>n*+1 = ${p.nCliff}</code></div>
     </div>
+    <p class="hint">All choices here are for visualization. The paper fixes <code>K = 16</code>
+      and requires <code>n*+1</code> to be a power of two. Matching either value still leaves
+      the classroom domain, encoding and proof layer outside the paper’s configuration.</p>
     <p class="hint" id="demo-domain-scope">The classroom positions use the first <code>T</code>
       distinct powers of the base-field generator. The quartic mode embeds that
       same generator in the larger field. The paper instead uses a multiplicative
@@ -520,6 +532,7 @@ async function doGenerate() {
   $("#compare-domain").textContent = `T = ${key.params.T}`;
   syncPendingParams();
   update();
+  generationStatus.textContent = "New classroom key ready. The previous ledger has been cleared.";
 }
 
 async function doSignHonest() {

@@ -76,6 +76,43 @@ test('the domain note distinguishes classroom powers from the paper subgroup', a
   expect(scan.violations).toEqual([]);
 });
 
+test('a failed classroom key refresh identifies the previous evidence', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getRandomValues = Crypto.prototype.getRandomValues;
+    let unavailable = false;
+    document.addEventListener('classroom-rng-unavailable', () => { unavailable = true; });
+    document.addEventListener('classroom-rng-restored', () => { unavailable = false; });
+    Crypto.prototype.getRandomValues = function <T extends ArrayBufferView | null>(input: T): T {
+      if (unavailable) throw new Error('Fixture unavailable');
+      return getRandomValues.call(this, input) as T;
+    };
+  });
+  await page.goto('.');
+  const panel = page.locator('#panel-key');
+  const meter = page.locator('#meter-count');
+  const fingerprint = page.locator('#key-fingerprint');
+  const status = panel.locator('#key-generation-status');
+  await expect(fingerprint).toHaveText(/^[\da-f]{64}$/);
+  const previous = await fingerprint.textContent();
+  await expect(meter).toHaveText('1 / 12');
+  await panel.locator('#sel-nstar').selectOption('1');
+  await page.evaluate(() => document.dispatchEvent(new Event('classroom-rng-unavailable')));
+  await panel.locator('#btn-gen').press('Enter');
+  await expect(status).toContainText('previous key and its results are still active');
+  await expect(fingerprint).toHaveText(previous!);
+  await expect(meter).toHaveText('1 / 12');
+  await expect(panel.locator('#param-pending')).toContainText('n*=3');
+  await page.evaluate(() => document.dispatchEvent(new Event('classroom-rng-restored')));
+  const audit = await new AxeBuilder({ page }).include('#panel-key')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+  await panel.locator('#btn-gen').press('Enter');
+  await expect(status).toContainText('New classroom key ready');
+  await expect(fingerprint).not.toHaveText(previous!);
+  await expect(meter).toHaveText('1 / 6');
+  await expect(panel.locator('#key-out')).toContainText('All choices here are for visualization');
+});
+
 test('the export control describes what threshold data discloses', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');

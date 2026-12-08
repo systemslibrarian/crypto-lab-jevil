@@ -72,6 +72,9 @@ showing what the zk-WHIR commitment prevents).
 The classroom domain uses the first `T` powers of one base-field generator,
 also embedded in the quartic mode. The paper instead specifies a multiplicative
 subgroup of exact order `T`; the classroom position set need not form a subgroup.
+All selector combinations are classroom configurations, including those with
+`K = 16` and a power of two for `n*+1`. If key generation fails, the page
+identifies any retained key and ledger as the previous result.
 
 **Export public recovery transcript** saves the parameters, the out-of-domain
 evaluation, the deduplicated revealed points, and a fingerprint of the
