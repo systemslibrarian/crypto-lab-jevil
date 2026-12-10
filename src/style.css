@@ -778,6 +778,11 @@ input:focus-visible {
   color: var(--text-dim);
   margin-bottom: 8px;
 }
+.signed-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
 .led-points {
   display: flex;
   flex-wrap: wrap;

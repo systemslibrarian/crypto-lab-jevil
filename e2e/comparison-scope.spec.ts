@@ -172,3 +172,31 @@ test('sampling and wire format stay scoped to classroom values', async ({ page }
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('ordinary signing records the exact text and byte length below the cliff', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  await page.locator('#sel-nstar').selectOption('3');
+  await page.locator('#sel-k').selectOption('2');
+  await page.locator('#btn-gen').press('Enter');
+  const meter = page.locator('#meter-count');
+  await expect(meter).toHaveText('1 / 8');
+  const input = page.getByRole('textbox', { name: 'Message to sign' });
+  const status = page.locator('#sign-hint');
+  const labels = page.locator('.led-tag').filter({ hasText: /^signature #/ });
+  for (const [index, message] of ['café', 'café  ', ''].entries()) {
+    await input.fill(message);
+    await input.press('Enter');
+    await expect(labels).toHaveCount(index + 1);
+    const length = Buffer.byteLength(message, 'utf8');
+    const expected = `${JSON.stringify(message)} (${length} UTF-8 bytes)`;
+    await expect(status).toContainText(expected);
+    expect(await labels.nth(index).locator('.signed-message').textContent()).toBe(JSON.stringify(message));
+    await expect(labels.nth(index)).toContainText(expected);
+    await expect(input).toBeFocused();
+  }
+  await expect(meter).toHaveText(/^[1-7] \/ 8$/);
+  const scan = await new AxeBuilder({ page }).include('#panel-sign').include('#panel-ledger')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

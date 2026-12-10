@@ -514,10 +514,10 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#sign-hint')).toContainText('Honest sign');
   await scan(page, `${theme} / one honest signature`);
 
-  // An empty message: the lab substitutes "(empty)" rather than refusing.
+  // An empty field supplies zero message bytes.
   await page.locator('#msg').fill('');
   await page.locator('#btn-sign').click();
-  await expect(page.locator('#sign-hint')).toContainText('Honest sign');
+  await expect(page.locator('#sign-hint')).toContainText('"" (0 UTF-8 bytes)');
   await scan(page, `${theme} / honest signature, empty message`);
 
   // A long message, which is what stresses the hint line and the ledger tag at

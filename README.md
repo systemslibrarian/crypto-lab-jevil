@@ -60,7 +60,9 @@ instant it reaches `D+1`, see the secret polynomial reconstructed live from publ
 with an exact-match check. Below the cliff the page states, exactly, how many
 polynomials of degree at most `D` still fit the revealed evaluations — `|F|^(D+1−m)`, which
 is a finite count over the selected field. Signing the same message again with the same demo key repeats the same evaluations and leaves that count unchanged. Note the
-scope: that statement is about the *evaluation equations*. The demo key also
+scope: that statement is about the *evaluation equations*. The demo hashes the exact text
+entered, including spaces and zero message bytes for an empty field. The ledger and the
+signing summary show the text and its UTF-8 byte count. The demo key also
 publishes a coefficient fingerprint for checking a reconstructed vector.
 The paper uses a separate polynomial commitment and proof layer to enforce the
 degree bound. See [`KNOWN-GAPS.md`](./KNOWN-GAPS.md). This is a *signature* demo (no encrypt/decrypt); the

@@ -159,11 +159,12 @@ function shell(): string {
       </p>
       <div class="controls">
         <label class="ctrl-msg">Message to sign
-          <input id="msg" type="text" placeholder="a message to sign…" value="release v1.0" autocomplete="off" />
+          <input id="msg" type="text" placeholder="a message to sign…" value="release v1.0" autocomplete="off" aria-describedby="message-scope" />
         </label>
         <button id="btn-sign" class="btn">Sign (honest)</button>
         <button id="btn-grind" class="btn btn-danger">Grind toward cliff &#9889;</button>
       </div>
+      <p class="hint" id="message-scope">The demo hashes the text as entered, including spaces. An empty field supplies zero message bytes.</p>
       <p id="sign-hint" class="hint" role="status" aria-live="polite"></p>
     </section>
 
@@ -540,12 +541,12 @@ async function doGenerate() {
 
 async function doSignHonest() {
   if (!key || !ledger) return flash("Generate a key first.");
-  const msg = $<HTMLInputElement>("#msg").value.trim() || "(empty)";
+  const msg = $<HTMLInputElement>("#msg").value;
   const before = checkCliff(key, ledger).distinct;
   const sig = await sign(key, msg, ledger.signatures.length + 1, ledger.usedX());
   ledger.add(sig);
   const after = checkCliff(key, ledger);
-  reportSign(sig.fresh, before, after, `Honest sign of &ldquo;${escapeHtml(msg)}&rdquo;`);
+  reportSign(sig.fresh, before, after, `Honest sign of ${signedMessageMarkup(msg)}`);
   update();
 }
 
@@ -807,7 +808,7 @@ function renderLedger() {
       .join("");
     out.push(`
       <div class="led-group">
-        <div class="led-tag">signature #${s.signatureNumber} &middot; &ldquo;${escapeHtml(s.message)}&rdquo; &middot; +${s.fresh} distinct</div>
+        <div class="led-tag">signature #${s.signatureNumber} &middot; ${signedMessageMarkup(s.message)} &middot; +${s.fresh} distinct</div>
         <div class="led-points">${pts}</div>
       </div>`);
   });
@@ -820,6 +821,11 @@ function escapeHtml(s: string): string {
     /[&<>"]/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
   );
+}
+
+function signedMessageMarkup(message: string): string {
+  const length = new TextEncoder().encode(message).length;
+  return `<span class="signed-message">${escapeHtml(JSON.stringify(message))}</span> (${length} UTF-8 ${length === 1 ? "byte" : "bytes"})`;
 }
 
 // ----------------------------------------------------------------- boot ----
