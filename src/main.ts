@@ -20,7 +20,7 @@ import {
 } from "./jevil";
 import { formatCount } from "./lagrange";
 import { renderPlot } from "./plot";
-import { renderCompare } from "./compare";
+import { renderCompare, softProb } from "./compare";
 
 // ---------------------------------------------------------------- state ----
 // Field elements are bigint (base) or bigint[4] (tower); the UI is field-
@@ -291,6 +291,18 @@ function shell(): string {
           <a href="https://opencryptology.org/2026/1103.pdf#page=25">Jevil preprint §6.4</a>.</span>
         </figcaption>
       </figure>
+      <details>
+        <summary>Read chart values</summary>
+        <table class="comparison-table">
+          <caption>Comparison at whole signature counts</caption>
+          <thead><tr>
+            <th scope="col">Signatures</th>
+            <th scope="col">HORS upper bound (rounded)</th>
+            <th scope="col">Jevil schematic</th>
+          </tr></thead>
+          <tbody id="comparison-values"></tbody>
+        </table>
+      </details>
     </section>
 
     <section class="prose">
@@ -534,6 +546,16 @@ async function doGenerate() {
   // Soft-vs-sharp comparison depends only on the chosen params.
   $("#compare").innerHTML = renderCompare(key.params);
   $("#compare-domain").textContent = `T = ${key.params.T}`;
+  const { T, nCliff } = key.params;
+  const comparisonRows = [];
+  for (let count = 0; count <= nCliff + 1; count++) {
+    const bound = Number(softProb(count, K, T).toPrecision(4));
+    const jevil = count <= nStar
+      ? "Within budget, negligible in the paper’s model"
+      : "Cliff if enough distinct points are available";
+    comparisonRows.push(`<tr><th scope="row" class="idx">${count}</th><td>${bound}</td><td>${jevil}</td></tr>`);
+  }
+  $("#comparison-values").innerHTML = comparisonRows.join("");
   syncPendingParams();
   update();
   generationStatus.textContent = "New classroom key ready. The previous ledger has been cleared.";

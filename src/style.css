@@ -715,12 +715,12 @@ input:focus-visible {
 .table-scroll {
   overflow-x: auto;
 }
-.coeff-table {
+:is(.coeff-table, .comparison-table) {
   width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
 }
-.coeff-table thead th {
+:is(.coeff-table, .comparison-table) thead th {
   text-align: left;
   color: var(--text-dim);
   font-weight: 400;
@@ -730,12 +730,12 @@ input:focus-visible {
   padding: 6px 10px;
   border-bottom: 1px solid var(--border);
 }
-.coeff-table td,
-.coeff-table tbody th {
+:is(.coeff-table, .comparison-table) td,
+:is(.coeff-table, .comparison-table) tbody th {
   padding: 5px 10px;
   border-bottom: 1px solid var(--border);
 }
-.coeff-table .idx {
+:is(.coeff-table, .comparison-table) .idx {
   color: var(--text-dim);
   text-align: left;
   font-weight: 400;

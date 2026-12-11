@@ -62,6 +62,30 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
   expect(scan.violations).toEqual([]);
 });
 
+test('keyboard readers can inspect the chart values for the active classroom parameters', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const panel = page.locator('#panel-compare');
+  const disclosure = panel.getByText('Read chart values', { exact: true });
+  await disclosure.press('Enter');
+  const table = panel.getByRole('table', { name: 'Comparison at whole signature counts' });
+  const row = (count: number) => table.getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: String(count), exact: true }),
+  });
+  await expect(table).toBeVisible();
+  await expect(row(1)).toContainText('0.001953');
+  await expect(row(4)).toContainText('Cliff if enough distinct points are available');
+  await page.locator('#sel-nstar').selectOption('1');
+  await expect(row(1)).toContainText('0.001953');
+  await page.locator('#btn-gen').press('Enter');
+  await expect(row(1)).toContainText('0.01563');
+  await expect(row(2)).toContainText('Cliff if enough distinct points are available');
+  await expect(row(4)).toHaveCount(0);
+  const scan = await new AxeBuilder({ page }).include('#panel-compare')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the domain note distinguishes classroom powers from the paper subgroup', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');
