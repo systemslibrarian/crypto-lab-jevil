@@ -224,3 +224,26 @@ test('ordinary signing records the exact text and byte length below the cliff', 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+for (const { action, event } of [
+  { action: 'confirming composed text', event: { isComposing: true } },
+  { action: 'finishing IME conversion', event: { keyCode: 229 } },
+  { action: 'holding Enter', event: { repeat: true } },
+]) {
+  test(`the message shortcut ignores Enter when ${action}`, async ({ page }) => {
+    await page.goto('.');
+    const meter = page.locator('#meter-count');
+    await expect(meter).toHaveText('1 / 12');
+    const input = page.getByRole('textbox', { name: 'Message to sign' });
+    const labels = page.locator('.led-tag').filter({ hasText: /^signature #/ });
+    await input.fill('neko');
+    await input.dispatchEvent('keydown', { key: 'Enter', ...event, cancelable: true });
+
+    await input.fill('猫');
+    await input.press('Enter');
+    await expect(labels).toHaveCount(1);
+    await expect(labels.first()).toContainText('"猫" (3 UTF-8 bytes)');
+    await expect(meter).toHaveText('4 / 12');
+    await expect(input).toBeFocused();
+  });
+}

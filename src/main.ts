@@ -862,12 +862,11 @@ function boot() {
   for (const sel of ["#sel-nstar", "#sel-k", "#sel-field", "#sel-signer"]) {
     $(sel).addEventListener("change", syncPendingParams);
   }
-  // Press Enter in the message field to sign honestly.
-  $("#msg").addEventListener("keydown", (e) => {
-    if ((e as KeyboardEvent).key === "Enter") {
-      e.preventDefault();
-      signHonest();
-    }
+  // Some browsers report keyCode 229 when IME conversion ends before keydown.
+  $("#msg").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229 || event.repeat) return;
+    event.preventDefault();
+    signHonest();
   });
 
   generate();
