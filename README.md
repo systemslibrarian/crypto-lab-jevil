@@ -11,9 +11,11 @@ degree-four extension of the Goldilocks field. The browser also offers a
 64-bit base-field mode. Each signature reveals `K` hash-derived evaluations of `f`
 (the HORS "hash to obtain a random subset" idea), and the public key ships one
 free out-of-domain evaluation. The paper makes a hard signing budget carry an
-observable consequence. Unlike HORS-family schemes (FORS in SLH-DSA) that degrade softly, Jevil
-fails off a **cliff** — the moment the distinct revealed points cross `D+1`,
-the polynomial is uniquely determined. The paper gives an `O(D²)` interpolation
+observable consequence. Once `D+1` distinct evaluations are known, they
+uniquely determine the polynomial. The comparison chart shows gradual
+degradation under repeated use of one HORS key. SLH-DSA uses part of the
+message digest to select a FORS key, so the chart does not estimate SLH-DSA
+security across signatures ([FIPS 205 §9](https://doi.org/10.6028/NIST.FIPS.205)). The paper gives an `O(D²)` interpolation
 bound. The demo uses a cubic-time implementation that expands each basis
 polynomial separately.
 In the full paper, `f` alone is not yet a signing key: Corollary 1 also invokes
