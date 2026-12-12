@@ -126,6 +126,7 @@ which points belonged to each signature.
 ## Real-World Usage
 
 - SLH-DSA ([FIPS 205 §3](https://doi.org/10.6028/NIST.FIPS.205)) standardizes a stateless hash-based signature using the few-time FORS component. HORS serves as the research comparison in this lesson.
+- [MUM-HORS](https://doi.org/10.1016/j.iot.2025.101694) illustrates a different trade-off. The proposal stores precomputed public keys at the verifier, tracks key use with a bitmap, and requires synchronization between signer and verifier. Section 5 and Table 2 compare signature sizes and verifier storage for specific configurations.
 - Hash-based signatures rest only on the security of hash functions, with no number-theoretic assumption for a quantum computer to break, which is why they anchor conservative PQ signature standards.
 - The [Jevil preprint’s introduction](https://opencryptology.org/2026/1103.pdf#page=2) motivates the research with firmware-release budgets, attestation limits and ephemeral signers. Production usage controls still need to enforce the policy, and relying parties need a response if the signing key is exposed.
 - The Goldilocks field (`2⁶⁴ − 2³² + 1`) used here is common in modern hash-based and STARK-friendly constructions because its arithmetic is fast.

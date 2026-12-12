@@ -46,6 +46,12 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
   await expect(panel.getByRole('img')).toHaveAccessibleName(/classical upper bound for repeated use of one HORS key/);
   await expect(panel.getByRole('link', { name: 'FIPS 205 §9' }))
     .toHaveAttribute('href', 'https://csrc.nist.gov/pubs/fips/205/final');
+  const tradeoffs = panel.locator('#limited-use-tradeoffs');
+  await expect(tradeoffs).toBeVisible();
+  await expect(tradeoffs).toContainText('signer and verifier need to stay in sync');
+  await expect(tradeoffs).toContainText('repeatedly using one HORS key');
+  await expect(tradeoffs.getByRole('link', { name: 'MUM-HORS' }))
+    .toHaveAttribute('href', 'https://doi.org/10.1016/j.iot.2025.101694');
   const stateful = page.locator('#stateful-leaf-policy');
   await expect(stateful).toContainText('Each signature uses a fresh one-time leaf');
   await expect(stateful).toContainText('save the next leaf index before releasing the signature');

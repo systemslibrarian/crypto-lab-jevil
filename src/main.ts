@@ -268,6 +268,14 @@ function shell(): string {
         negligible through the permitted budget and a sharp cliff when the next
         signature supplies enough distinct evaluations.
       </p>
+      <p id="limited-use-tradeoffs" class="panel-intro">
+        Other limited-use designs make different trade-offs between signature size,
+        verifier storage, and the state both sides must keep. For example,
+        <a href="https://doi.org/10.1016/j.iot.2025.101694">MUM-HORS</a> stores
+        precomputed public keys at the verifier and uses a bitmap to track key use.
+        Its signer and verifier need to stay in sync. The curve below describes
+        exposure from repeatedly using one HORS key.
+      </p>
       <figure class="cmp-figure">
         <div id="compare" class="compare"></div>
         <figcaption class="cmp-legend">
