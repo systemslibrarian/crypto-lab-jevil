@@ -251,7 +251,7 @@ h3 {
   color: var(--text-dim);
 }
 select,
-input[type="text"] {
+textarea {
   font-family: "Space Mono", monospace;
   background-color: var(--bg-inset);
   border: 1px solid var(--border-strong);
@@ -272,12 +272,13 @@ select {
 .ctrl-msg {
   flex: 1 1 220px;
 }
-.ctrl-msg input[type="text"] {
+.ctrl-msg textarea {
   width: 100%;
   min-width: 0;
+  resize: vertical;
 }
 select:focus-visible,
-input:focus-visible {
+textarea:focus-visible {
   border-color: var(--accent);
 }
 .btn {
@@ -971,12 +972,12 @@ input:focus-visible {
 /* Visible keyboard focus ring on everything interactive. --text-strong is
    guaranteed to contrast with the page background in both themes, so the ring
    reads even on the red/white buttons. */
-:where(a, button, select, input, summary, [tabindex], .table-scroll):focus-visible {
+:where(a, button, select, input, textarea, summary, [tabindex], .table-scroll):focus-visible {
   outline: 2px solid var(--text-strong);
   outline-offset: 2px;
 }
 /* Suppress the mouse-click outline; keyboard users still get :focus-visible. */
-:where(a, button, select, input, summary, [tabindex]):focus:not(:focus-visible) {
+:where(a, button, select, input, textarea, summary, [tabindex]):focus:not(:focus-visible) {
   outline: none;
 }
 #main-content:focus {
@@ -1017,7 +1018,7 @@ input:focus-visible {
 /* Comfortable touch targets (WCAG 2.5.x). */
 .btn,
 select,
-input[type="text"] {
+textarea {
   min-height: 44px;
 }
 
@@ -1069,9 +1070,6 @@ input[type="text"] {
   }
   .controls label,
   .controls .btn {
-    width: 100%;
-  }
-  .ctrl-msg input {
     width: 100%;
   }
   .title {

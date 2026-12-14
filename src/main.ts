@@ -159,12 +159,12 @@ function shell(): string {
       </p>
       <div class="controls">
         <label class="ctrl-msg">Message to sign
-          <input id="msg" type="text" placeholder="a message to sign…" value="release v1.0" autocomplete="off" aria-describedby="message-scope" />
+          <textarea id="msg" rows="2" placeholder="a message to sign…" autocomplete="off" aria-describedby="message-scope">release v1.0</textarea>
         </label>
         <button id="btn-sign" class="btn">Sign (honest)</button>
         <button id="btn-grind" class="btn btn-danger">Grind toward cliff &#9889;</button>
       </div>
-      <p class="hint" id="message-scope">The demo hashes the text as entered, including spaces. An empty field supplies zero message bytes.</p>
+      <p class="hint" id="message-scope">The demo hashes the UTF-8 text shown in the field, including spaces and line breaks. The browser normalizes line endings to LF. An empty field supplies zero message bytes. Enter signs. Shift+Enter adds a line break.</p>
       <p id="sign-hint" class="hint" role="status" aria-live="polite"></p>
     </section>
 
@@ -571,7 +571,7 @@ async function doGenerate() {
 
 async function doSignHonest() {
   if (!key || !ledger) return flash("Generate a key first.");
-  const msg = $<HTMLInputElement>("#msg").value;
+  const msg = $<HTMLTextAreaElement>("#msg").value;
   const before = checkCliff(key, ledger).distinct;
   const sig = await sign(key, msg, ledger.signatures.length + 1, ledger.usedX());
   ledger.add(sig);
@@ -872,7 +872,7 @@ function boot() {
   }
   // Some browsers report keyCode 229 when IME conversion ends before keydown.
   $("#msg").addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229 || event.repeat) return;
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229 || event.repeat) return;
     event.preventDefault();
     signHonest();
   });

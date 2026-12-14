@@ -231,6 +231,31 @@ test('ordinary signing records the exact text and byte length below the cliff', 
   expect(scan.violations).toEqual([]);
 });
 
+test('ordinary signing preserves message line breaks and their UTF-8 byte count', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  await expect(page.locator('#meter-count')).toHaveText('1 / 12');
+  const input = page.getByRole('textbox', { name: 'Message to sign' });
+  const labels = page.locator('.led-tag').filter({ hasText: /^signature #/ });
+  const display = 'café\nreading room';
+  await input.fill('café\r\nreading room');
+  await expect(input).toHaveValue(display);
+  await input.press('Enter');
+  const expected = `${JSON.stringify(display)} (${Buffer.byteLength(display, 'utf8')} UTF-8 bytes)`;
+  await expect(page.locator('#sign-hint')).toContainText(expected);
+  await expect(labels.first()).toContainText(expected);
+
+  await input.fill('second line');
+  await input.press('End');
+  await input.press('Shift+Enter');
+  await expect(input).toHaveValue('second line\n');
+  await expect(labels).toHaveCount(1);
+  await expect(input).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#panel-sign')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 for (const { action, event } of [
   { action: 'confirming composed text', event: { isComposing: true } },
   { action: 'finishing IME conversion', event: { keyCode: 229 } },
