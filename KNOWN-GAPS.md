@@ -43,9 +43,10 @@ Scheme"*, Cryptology ePrint Archive Paper 2026/1103,
 - **Illustrative SHAKE256 derivation.** The demo uses `@noble/hashes` and
   paper-inspired tags with demo-specific input packing and sampling. Its
   encodings do not implement the paper's random-oracle instantiation. The
-  library is pinned `^2.4.0`, which is later than its one independent audit —
-  the upstream README records it "at version 1.0.0, in Jan 2022, independently, by [Cure53]" —
-  so the version this lab actually ships is not covered by that audit.
+  manifest allows the `^2.4.0` version range. The committed lockfile selects
+  `2.4.0`, which is what the Pages build installs with `npm ci`. The Cure53
+  audit cited in the [upstream README](https://github.com/paulmillr/noble-hashes#security)
+  covered version `1.0.0` in January 2022.
   (`src/hash.ts`, paper §3.4)
 - **The recovered cliff object is the polynomial.** The demo treats the
   coefficient vector of a random polynomial `f` of degree at most `D`, with
