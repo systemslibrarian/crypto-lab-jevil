@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -117,6 +118,25 @@ async function exportTranscript(page: Page): Promise<{ text: string; cls: string
 }
 
 // ─── 1. The headline verdict, anchored to numbers the page computed ──────────
+
+test('the cliff caption separates the advertised degree bound from the active key', async ({ page }) => {
+  await page.goto('.');
+  const caption = page.locator('.plot-caption');
+  await generate(page, { nStar: 1, K: 2 });
+  await expect(caption).toContainText('The honest demo key follows this degree bound.');
+  await expect(page.locator('#meter-count')).toHaveText('1 / 4');
+  await page.selectOption('#sel-signer', 'malicious');
+  await expect(caption).toContainText('The honest demo key follows this degree bound.');
+  const generateButton = page.getByRole('button', { name: 'Generate key' });
+  await generateButton.press('Enter');
+  await expect(generateButton).toBeFocused();
+  await expect(page.locator('.secret-line')).toContainText('5 coefficient slots');
+  await expect(caption).toContainText('The advertised degree bound does not describe this key');
+  await expect(page.locator('#meter-count')).toHaveText('1 / 4');
+  const scan = await new AxeBuilder({ page }).include('#panel-cliff')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
 
 test('three points leave one free coefficient in the selected field', async ({ page }) => {
   const q = (1n << 64n) - (1n << 32n) + 1n;

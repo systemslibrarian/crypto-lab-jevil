@@ -203,11 +203,13 @@ function shell(): string {
       <figure class="plot-figure">
         <div id="plot" class="plot"></div>
         <figcaption class="plot-caption">
-          Gold hollow dot = the out-of-domain freebie baked into the public key.
-          Red dots = points revealed by signatures. Below the cliff, several
-          curves of degree at most <code>D</code> fit the same points — the secret is one of
-          <span id="plot-candidates">many</span>. At <code>D+1</code> points they
-          collapse to one. The curve shapes illustrate the geometry over real numbers.
+          The hollow gold dot represents the public out-of-domain point.
+          Red dots represent evaluations revealed by signing. Below the cliff,
+          the number of candidates of degree at most <code>D</code> is
+          <span id="plot-candidates">undetermined until a key is generated</span>.
+          The first <code>D+1</code> distinct points determine a unique polynomial
+          within that bound. <span id="plot-degree-scope"></span>
+          The curve shapes illustrate the geometry over real numbers.
           Panel 04 compares the reconstructed coefficients to the demo’s private
           coefficients. The full scheme uses a degree-binding commitment.
         </figcaption>
@@ -695,7 +697,12 @@ function update() {
   const freeCoefficients = Math.max(0, key.params.D + 1 - cliff.distinct);
   const count = formatCount(key.field, freeCoefficients);
   const pc = document.getElementById("plot-candidates");
-  if (pc) pc.textContent = freeCoefficients === 0 ? "exactly one" : `${count} candidates`;
+  if (pc) pc.textContent = cliff.reached
+    ? "one for the first D+1 points"
+    : count;
+  $("#plot-degree-scope").textContent = key.degreeBoost > 0
+    ? "This signer uses extra coefficient slots. The advertised degree bound does not describe this key, so the plotted candidates cannot establish its secret."
+    : "The honest demo key follows this degree bound.";
 
   // Status callout.
   const status = $("#cliff-status");
