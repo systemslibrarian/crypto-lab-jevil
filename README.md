@@ -70,7 +70,9 @@ scope: that statement is about the *evaluation equations*. The demo hashes the U
 shown in the message field, including spaces and line breaks. The browser normalizes line
 endings to LF, and an empty field supplies zero message bytes. Enter signs and Shift+Enter
 adds a line break. The ledger and signing summary show the text and its UTF-8 byte count. The demo key also
-publishes a coefficient fingerprint for checking a reconstructed vector.
+publishes a coefficient fingerprint for checking a reconstructed vector, so an
+adversary with unbounded computing power can enumerate seeds and test them
+against it.
 The paper uses a separate polynomial commitment and proof layer to enforce the
 degree bound. See [`KNOWN-GAPS.md`](./KNOWN-GAPS.md). This is a *signature* demo (no encrypt/decrypt); the
 controls are the budget `n*`, the positions-per-signature `K`, the **field**

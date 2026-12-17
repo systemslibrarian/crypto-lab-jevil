@@ -10,7 +10,11 @@ reconstruct. That fact is implemented for real. A working signature scheme it is
 
 **Scope.** The count applies to the public evaluations alone. The demo derives
 its coefficients from a 32-byte seed and publishes a 256-bit coefficient
-fingerprint to compare with the reconstructed vector. The paper separately
+fingerprint to compare with the reconstructed vector. An adversary with
+unbounded computing power can enumerate the seed space and test each candidate
+against that published fingerprint, recovering the key with zero signatures
+issued; this repo's own tests do exactly that. So the count is not a claim
+about what the whole public key reveals. The paper separately
 uses a polynomial commitment and proof layer to enforce the degree bound.
 The resulting three states have different meanings:
 
