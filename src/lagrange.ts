@@ -12,7 +12,7 @@
 //   - "|F|^(D+1−m) fit" is a statement about the EVALUATION EQUATIONS. It is a
 //     finite number, not "infinitely many" — this is a finite field.
 //   - It is NOT a statement about this implementation's whole public key, which
-//     also publishes a binding fingerprint of the coefficients and derives them
+//     also publishes a coefficient fingerprint and derives the coefficients
 //     from an enumerable seed. See candidateCount's note and KNOWN-GAPS.md.
 
 import { GF, type Field } from "./ff";
@@ -28,8 +28,8 @@ import { GF, type Field } from "./ff";
  * more informative than the false version.
  *
  * SCOPE: this counts solutions of the evaluation equations only. An adversary
- * who also uses the published key fingerprint — a binding commitment to the
- * coefficient vector — can test candidates against it, so this count is not a
+ * who also uses the published coefficient fingerprint can test candidates
+ * against it, so this count is not a
  * claim about what an unbounded adversary can learn from the whole public key.
  */
 export function candidateCount<T>(F: Field<T>, D: number, distinct: number): bigint {
