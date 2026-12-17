@@ -180,7 +180,9 @@ async function st(p) {
       else if (label.startsWith("coefficients")) kv.M = Number(value);
       else if (label.startsWith("degree")) kv.D = Number(value);
       else if (label.startsWith("domain")) kv.T = Number(value);
-      else if (label.startsWith("cliff fires")) kv.nCliff = Number(/(\d+)\s*$/.exec(value)?.[1]);
+      // a24074f renamed "cliff fires at signature" to the more exact
+      // "earliest operation that could supply enough distinct points".
+      else if (label.startsWith("earliest operation")) kv.nCliff = Number(/(\d+)\s*$/.exec(value)?.[1]);
     }
 
     const meterEl = document.querySelector("#meter");
@@ -256,7 +258,7 @@ async function st(p) {
       // export result
       exportTxt,
       exportClass: document.querySelector("#export-result")?.className ?? "",
-      expOkPts: n(/reconstructed from (\d+) public points/, exportTxt),
+      expOkPts: n(/All (\d+) public points fit the reconstructed polynomial/, exportTxt),
       expShortHave: n(/insufficient points: (\d+) distinct of (\d+) needed/, exportTxt, 1),
       expShortNeed: n(/insufficient points: (\d+) distinct of (\d+) needed/, exportTxt, 2),
       // malicious panel
@@ -469,7 +471,7 @@ for (const [nStar, K] of [[1, 2], [3, 3], [5, 4], [1, 16], [7, 2]]) {
   check(`${tag}: meter needs D+1 points`, s.needed === s.D + 1, `needed=${s.needed}`);
   check(`${tag}: a fresh key already holds the 1 free OOD point`, s.distinct === 1);
   check(`${tag}: comparison chart is drawn against the same n*`,
-    new RegExp(`through signature ${nStar},.*worst-case cliff at signature ${nStar + 1} when enough distinct evaluations are available\\.`).test(s.cmpAria),
+    new RegExp(`through signature ${nStar}(?!\\d).*worst-case cliff at signature ${nStar + 1} when enough distinct evaluations are available\\.`).test(s.cmpAria),
     s.cmpAria.slice(-70));
 }
 
@@ -646,7 +648,7 @@ check("…and states the actual finite count |F|^(D+1-m)",
 check("…and scopes the claim to the evaluations alone",
   /from the revealed evaluations alone/i.test(cliffPanel));
 check("…and names what the whole public key still leaks to an unbounded adversary",
-  /binding fingerprint/i.test(cliffPanel)
+  /coefficient fingerprint/i.test(cliffPanel)
     && /unbounded|unlimited/i.test(cliffPanel)
     && /enumerate/i.test(cliffPanel));
 check("no panel still promises unlimited computing power cannot tell which is f",
@@ -682,7 +684,9 @@ const keyPanel = (await page.textContent("#panel-key")).replace(/\s+/g, " ");
 check("K=16 is labelled the paper's parameter value, not a 'security grade'",
   !/security grade/i.test(keyPanel) && /parameter value/i.test(keyPanel));
 check("…and the panel says K alone does not make a configuration secure",
-  /K.{0,20}alone does not make/i.test(keyPanel));
+  /K=16 matches one parameter from the paper/i.test(keyPanel)
+    && /also relies on its full parameter set, zk-WHIR commitment/i.test(keyPanel)
+    && /lesson omits those cryptographic mechanisms/i.test(keyPanel));
 
 // The ~124-bit figure belongs to the paper's full construction, not this page.
 const hero = (await page.textContent(".cl-hero-why-text")).replace(/\s+/g, " ");

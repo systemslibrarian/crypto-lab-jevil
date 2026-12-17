@@ -185,7 +185,10 @@ function shell(): string {
         &#9432; <strong>Scope.</strong> &ldquo;Underdetermined&rdquo; is a statement
         about the <em>evaluation equations</em>. The demo also publishes a
         coefficient fingerprint and derives coefficients deterministically from a seed.
-        The count is for the equations alone. The fingerprint is a consistency
+        The count is for the equations alone. An adversary with unbounded computing
+        power who also uses the published coefficient fingerprint can enumerate the
+        seed space and test each candidate against it, so the count is not a claim
+        about what the whole public key reveals. The fingerprint is a consistency
         check on a reconstructed coefficient vector. The paper uses a separate
         polynomial commitment and proof layer to enforce the degree bound.
       </p>

@@ -46,7 +46,8 @@ Scheme"*, Cryptology ePrint Archive Paper 2026/1103,
   manifest allows the `^2.4.0` version range. The committed lockfile selects
   `2.4.0`, which is what the Pages build installs with `npm ci`. The Cure53
   audit cited in the [upstream README](https://github.com/paulmillr/noble-hashes#security)
-  covered version `1.0.0` in January 2022.
+  covered version `1.0.0` in January 2022, so the `2.4.0` this lab ships is
+  not covered by that audit.
   (`src/hash.ts`, paper §3.4)
 - **The recovered cliff object is the polynomial.** The demo treats the
   coefficient vector of a random polynomial `f` of degree at most `D`, with

@@ -307,8 +307,8 @@ function main() {
 // ---- what "audited" covers for the @noble/hashes this lab ships ----
 // KNOWN-GAPS.md said SHAKE256 comes "via the audited `@noble/hashes`", with no
 // version. The library records exactly one independent audit, "at version
-// 1.0.0, in Jan 2022, independently, by [Cure53]", and this lab pins ^2.4.0,
-// which that audit does not cover. Read from the installed package, so an
+// 1.0.0, in Jan 2022, independently, by [Cure53]", and this lab allows ^2.4.0
+// and locks 2.4.0, which that audit does not cover. Read from the installed package, so an
 // upgrade that changes the record fails here.
 function nobleAuditClaims() {
   const root = new URL("..", import.meta.url);
@@ -333,10 +333,23 @@ function nobleAuditClaims() {
     "KNOWN-GAPS no longer calls the shipped library simply audited",
     !gaps.includes("via the audited `@noble/hashes`"),
   );
+  const locked = JSON.parse(read("package-lock.json")).packages[
+    "node_modules/@noble/hashes"
+  ].version;
+  check("the lockfile selects @noble/hashes 2.4.0", locked === "2.4.0");
   check(
     "KNOWN-GAPS names the audited version",
-    gaps.includes("at version 1.0.0, in Jan 2022, independently, by [Cure53]") &&
-      gaps.includes("pinned `^2.4.0`"),
+    gaps.includes("Cure53") &&
+      gaps.includes("covered version `1.0.0` in January 2022"),
+  );
+  check(
+    "KNOWN-GAPS names the manifest range and the locked version",
+    gaps.includes("allows the `^2.4.0` version range") &&
+      gaps.includes(`lockfile selects \`${locked}\``),
+  );
+  check(
+    "KNOWN-GAPS says the shipped version is not covered by that audit",
+    gaps.includes(`the \`${locked}\` this lab ships is not covered by that audit`),
   );
 }
 

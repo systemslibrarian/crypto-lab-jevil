@@ -54,8 +54,9 @@ if (!r.ok) {
 } else {
   console.log(`\n~ INTERNALLY CONSISTENT [${r.code}] — ${r.reason}`);
   console.log(
-    "  To compare with a separately trusted fingerprint, re-run with\n" +
-      "  --expected-fingerprint <fp>.",
+    "  This is NOT proof the transcript belongs to any particular key: a consistent\n" +
+      "  transcript from a different key passes this check too. To compare with a\n" +
+      "  separately trusted fingerprint, re-run with --expected-fingerprint <fp>.",
   );
 }
 console.log("Scope: polynomial evaluations and a coefficient fingerprint. Signature verification is outside this checker.");

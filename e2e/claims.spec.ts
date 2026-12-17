@@ -50,7 +50,8 @@ async function params(page: Page): Promise<Record<string, number>> {
       else if (label.startsWith('coefficients')) out.M = n;
       else if (label.startsWith('degree')) out.D = n;
       else if (label.startsWith('domain')) out.T = n;
-      else if (label.startsWith('cliff fires')) out.nCliff = n;
+      // a24074f renamed this row; it still shows n*+1 = <nCliff>.
+      else if (label.startsWith('earliest operation')) out.nCliff = n;
     }
     return out;
   });
@@ -317,14 +318,14 @@ test('the export verdict retires when the ledger advances past it', async ({ pag
   const now = await meter(page);
   const fresh = await exportTranscript(page);
   expect(fresh.cls).toContain('export-ok');
-  expect(fresh.text).toContain(`reconstructed from ${now.distinct} public points`);
+  expect(fresh.text).toContain(`All ${now.distinct} public points fit the reconstructed polynomial`);
 
   // Signing again retires that verdict too — its point count is now wrong.
   await signOnce(page, 'one more after the export');
   const after = await meter(page);
   const post = await text(page, '#export-result');
   if (after.distinct !== now.distinct) {
-    expect(post).not.toContain(`reconstructed from ${now.distinct} public points`);
+    expect(post).not.toContain(`All ${now.distinct} public points fit the reconstructed polynomial`);
     expect(post).toContain('ledger has changed since that export');
   }
   // …and a fresh key clears the line outright.
