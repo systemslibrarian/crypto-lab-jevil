@@ -42,8 +42,10 @@ test('the schematic scopes the curve to reuse of one HORS key', async ({ page })
   await expect(panel).toContainText('reference configuration');
   await expect(panel.locator('.cmp-note code sup').filter({ hasText: /^30$/ })).toBeVisible();
   await expect(panel).toContainText('repeated use of one HORS key');
+  await expect(panel).toContainText('one fresh hash output');
+  await expect(panel).toContainText('The HORS curve omits attempts to guess an unrevealed secret value.');
   await expect(panel).toContainText('does not estimate SLH-DSA security across signatures');
-  await expect(panel.getByRole('img')).toHaveAccessibleName(/classical upper bound for repeated use of one HORS key/);
+  await expect(panel.getByRole('img')).toHaveAccessibleName(/per-message reuse bound for one HORS key/);
   await expect(panel.getByRole('link', { name: 'FIPS 205 §9' }))
     .toHaveAttribute('href', 'https://csrc.nist.gov/pubs/fips/205/final');
   const tradeoffs = panel.locator('#limited-use-tradeoffs');
@@ -79,6 +81,8 @@ test('keyboard readers can inspect the chart values for the active classroom par
     has: page.getByRole('rowheader', { name: String(count), exact: true }),
   });
   await expect(table).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'HORS reuse bound per message (rounded)' })).toBeVisible();
+  await expect(row(0).getByRole('cell').first()).toHaveText('0');
   await expect(row(1)).toContainText('0.001953');
   await expect(row(4)).toContainText('Cliff if enough distinct points are available');
   await page.locator('#sel-nstar').selectOption('1');

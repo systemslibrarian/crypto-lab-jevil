@@ -263,10 +263,11 @@ function shell(): string {
       <p class="panel-intro">
         Why the cliff matters, in one picture — at <em>your</em> chosen
         <code>n*</code> and <code>K</code>. For repeated use of one HORS key,
-        this chart uses <code>min(1, (rK/T)<sup>K</sup>)</code> as an illustrative
-        upper bound after <code>r</code> signatures, with <code>K</code> selections
-        from <code>T</code> values per signature. The curve can rise as the same
-        key is reused. The Jevil line sketches the paper's full construction:
+        this chart uses <code>min(1, (rK/T)<sup>K</sup>)</code> as a per-message
+        reuse bound after <code>r</code> signatures. It models the chance that
+        all <code>K</code> positions in one fresh hash output fall among the
+        positions already revealed. The model uses independent, uniform
+        positions from <code>T</code> values. The Jevil line sketches the paper's full construction:
         negligible through the permitted budget and a sharp cliff when the next
         signature supplies enough distinct evaluations.
       </p>
@@ -287,7 +288,11 @@ function shell(): string {
           lines are not on comparable footings: the soft curve is the HORS bound
           evaluated with a teaching position space of <code id="compare-domain">—</code>.
           Jevil’s paper uses <code>T = 2<sup>30</sup></code> at its reference configuration
-          (<code>n* = 1023</code>, <code>K = 16</code>, §7.3). The soft curve models reuse exposure.
+          (<code>n* = 1023</code>, <code>K = 16</code>, §7.3).
+          The HORS curve omits attempts to guess an unrevealed secret value.
+          It also describes one fresh hash output at a time. See
+          <a href="https://www.cs.bu.edu/~reyzin/papers/one-time-sigs.pdf#page=5">Reyzin and Reyzin §3</a>
+          for the separate assumptions behind HORS.
           In SLH-DSA,
           <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205 §9</a>
           selects a FORS key using part of the message digest. This curve does
@@ -307,7 +312,7 @@ function shell(): string {
           <caption>Comparison at whole signature counts</caption>
           <thead><tr>
             <th scope="col">Signatures</th>
-            <th scope="col">HORS upper bound (rounded)</th>
+            <th scope="col">HORS reuse bound per message (rounded)</th>
             <th scope="col">Jevil schematic</th>
           </tr></thead>
           <tbody id="comparison-values"></tbody>

@@ -1,13 +1,13 @@
 // src/compare.ts — "soft slope vs sharp cliff", the paper's central thesis,
 // drawn from real numbers.
 //
-// The soft curve is an illustrative classical upper bound for repeated use
-// of one HORS key. The Jevil curve sketches the paper's full construction and
+// The soft curve bounds the chance a single fresh hash output selects only
+// positions exposed by repeated use of one HORS key. The Jevil curve sketches the paper's full construction and
 // assumes enough fresh evaluation points after its budget.
 
 import type { Params } from "./jevil";
 
-/** Classic HORS forgery bound after r signatures: min(1, (r·K / T)^K). */
+/** HORS per-message reuse bound after r signatures: min(1, (r·K / T)^K). */
 export function softProb(r: number, K: number, T: number): number {
   if (r <= 0) return 0;
   return Math.min(1, Math.pow((r * K) / T, K));
@@ -66,12 +66,12 @@ export function renderCompare(p: Params): string {
 
   return `
   <svg viewBox="0 0 ${W} ${H}" class="cmp-svg" role="img"
-    aria-label="Schematic comparison of forgery probability versus number of signatures. The curve gives a classical upper bound for repeated use of one HORS key at the displayed teaching parameters. It does not represent SLH-DSA across signatures. The Jevil line is drawn along the zero axis through signature ${p.nStar}, because the paper's claimed pre-cliff forgery probability is negligible rather than exactly zero, then shows the worst-case cliff at signature ${p.nCliff} when enough distinct evaluations are available. Neither line is a measurement of this demo.">
+    aria-label="Schematic comparing a per-message reuse bound for one HORS key with the Jevil paper’s cliff. The HORS curve bounds the chance that all positions in one fresh hash output were already revealed. It does not represent SLH-DSA across signatures. The Jevil line is drawn along the zero axis through signature ${p.nStar} as a shorthand for the paper’s negligible pre-cliff forgery probability, then shows the worst-case cliff at signature ${p.nCliff} when enough distinct evaluations are available. Neither line is a measurement of this demo.">
     <line class="cmp-axis" x1="${PADL}" y1="${PADT}" x2="${PADL}" y2="${baseY}"/>
     <line class="cmp-axis" x1="${PADL}" y1="${baseY}" x2="${W - PADR}" y2="${baseY}"/>
     <text class="cmp-axl" x="${PADL - 8}" y="${PADT + 5}" text-anchor="end">1</text>
     <text class="cmp-axl" x="${PADL - 8}" y="${baseY + 4}" text-anchor="end">0</text>
-    <text class="cmp-axttl" transform="translate(15 ${PADT + plotH / 2}) rotate(-90)" text-anchor="middle">forgery probability</text>
+    <text class="cmp-axttl" transform="translate(15 ${PADT + plotH / 2}) rotate(-90)" text-anchor="middle">probability (model)</text>
     <text class="cmp-axttl" x="${PADL + plotW / 2}" y="${H - 6}" text-anchor="middle">signatures from one key</text>
     ${xticks}
     <rect class="cmp-safe" x="${PADL}" y="${PADT}" width="${Number(safeX) - PADL}" height="${plotH}"/>

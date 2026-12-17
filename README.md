@@ -13,7 +13,11 @@ degree-four extension of the Goldilocks field. The browser also offers a
 free out-of-domain evaluation. The paper makes a hard signing budget carry an
 observable consequence. Once `D+1` distinct evaluations are known, they
 uniquely determine the polynomial. The comparison chart shows gradual
-degradation under repeated use of one HORS key. SLH-DSA uses part of the
+reuse exposure under repeated use of one HORS key. The curve bounds the chance
+that one fresh hash output selects only positions already revealed, using
+independent uniform positions. HORS also relies on one-wayness for unrevealed
+values ([Reyzin and Reyzin §3](https://www.cs.bu.edu/~reyzin/papers/one-time-sigs.pdf#page=5)).
+SLH-DSA uses part of the
 message digest to select a FORS key, so the chart does not estimate SLH-DSA
 security across signatures ([FIPS 205 §9](https://doi.org/10.6028/NIST.FIPS.205)). The paper gives an `O(D²)` interpolation
 bound. The demo uses a cubic-time implementation that expands each basis
