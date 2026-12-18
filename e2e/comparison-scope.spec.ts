@@ -1,6 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the research notice scopes the disputed Jevil security claim', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const notice = page.getByRole('region', { name: 'Research status' });
+  await expect(notice).toContainText('within Jevil’s stated query budget for the profile it studied');
+  await expect(notice).toContainText('no independent human technical verification');
+  await expect(notice.getByRole('link', { name: 'December 2026 preprint, §7.4' }))
+    .toHaveAttribute('href', 'https://opencryptology.org/2026/3284.pdf#page=21');
+  await expect(page.locator('.cl-hero-why-text')).toContainText('Later research challenges that claim');
+  await expect(page.locator('#panel-compare').getByRole('img')).toHaveAccessibleName(/later research disputes/);
+  const scan = await new AxeBuilder({ page }).include('#research-status')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the glossary distinguishes Jevil’s quantum assumptions from the demo', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');

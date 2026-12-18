@@ -42,10 +42,8 @@ export function renderCompare(p: Params): string {
   }
 
   // Jevil step — drawn ALONG the axis through n*, then a vertical jump to 1 at
-  // the cliff. sy(0) is the axis, and that is a drawing choice, not a measured
-  // zero: the paper's claim is ~2^-124, which is negligible but not zero and is
-  // indistinguishable from the axis at any pixel resolution on a linear scale.
-  // The legend says so; do not let this line be read as a measured probability.
+  // the cliff. The axis depicts the original paper’s claimed shape.
+  // The lesson explains the newer challenge to its security estimate.
   const jevil =
     `M${sx(0).toFixed(1)} ${sy(0).toFixed(1)} ` +
     `L${sx(p.nStar).toFixed(1)} ${sy(0).toFixed(1)} ` +
@@ -66,7 +64,7 @@ export function renderCompare(p: Params): string {
 
   return `
   <svg viewBox="0 0 ${W} ${H}" class="cmp-svg" role="img"
-    aria-label="Schematic comparing a per-message reuse bound for one HORS key with the Jevil paper’s cliff. The HORS curve bounds the chance that all positions in one fresh hash output were already revealed. It does not represent SLH-DSA across signatures. The Jevil line is drawn along the zero axis through signature ${p.nStar} as a shorthand for the paper’s negligible pre-cliff forgery probability, then shows the worst-case cliff at signature ${p.nCliff} when enough distinct evaluations are available. Neither line is a measurement of this demo.">
+    aria-label="Schematic comparing a per-message reuse bound for one HORS key with the Jevil paper’s cliff. The HORS curve bounds the chance that all positions in one fresh hash output were already revealed. It does not represent SLH-DSA across signatures. The Jevil line is drawn along the zero axis through signature ${p.nStar} to sketch the original paper’s claim, which later research disputes for the studied profile. The line then sketches the worst-case cliff at signature ${p.nCliff} when enough distinct evaluations are available. Neither line is a measurement of this demo.">
     <line class="cmp-axis" x1="${PADL}" y1="${PADT}" x2="${PADL}" y2="${baseY}"/>
     <line class="cmp-axis" x1="${PADL}" y1="${baseY}" x2="${W - PADR}" y2="${baseY}"/>
     <text class="cmp-axl" x="${PADL - 8}" y="${PADT + 5}" text-anchor="end">1</text>

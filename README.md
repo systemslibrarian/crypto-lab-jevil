@@ -33,6 +33,10 @@ classical estimate. Its 128-bit quantum target uses different parameters and
 depends on conjectural quantum soundness for zk-WHIR. The browser illustrates the
 cliff geometry using its own point sets and encoding (see [`KNOWN-GAPS.md`](./KNOWN-GAPS.md)).
 
+## Research status
+
+The December 2026 [Feussner preprint, §7.4](https://opencryptology.org/2026/3284.pdf#page=21), reports recovery of equivalent signing state within the stated query budget for the profile it studied. The paper reports no independent human technical verification. The original pre-cliff security claim is disputed for that profile. The classroom calculation still demonstrates the distinct-point interpolation threshold.
+
 ## Where the Idea Could Fit
 
 Jevil is a **recent preprint**, not a standardized or broadly audited production
@@ -50,8 +54,7 @@ advice. As §8 of the paper explains, the signer still has to stop at the cap.
 - **Audit-budgeted credentials** — where the *signer*, not the verifier, should
   bear the cost of breaking the cap; oversigning fails loudly and against the
   signer.
-- **Do NOT use it** for anything needing many signatures from one key — reach
-  for a standard scheme like ML-DSA (Dilithium) or SLH-DSA (SPHINCS+) instead;
+- **For production signing**, use a standard scheme such as ML-DSA (Dilithium) or SLH-DSA (SPHINCS+). In the classroom,
   Jevil's cliff concerns the number of distinct evaluations. The earliest
   worst-case threshold is signature `n*+1`.
 

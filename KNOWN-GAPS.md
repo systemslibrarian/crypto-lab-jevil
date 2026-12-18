@@ -130,12 +130,10 @@ spec `n*=1, K=16 → D=31`.
   sketches the paper’s full construction. Its reference configuration
   uses `T = 2^30` at `n* = 1023` and `K = 16` (paper §7.3). The chart does not
   estimate the security of FORS within SLH-DSA across signatures. The
-  `~2^-124` floor below the cliff is asserted, not drawn to scale — the Jevil
-  line sits **on** the axis because `2^-124` is negligible, not zero, and nothing
-  smaller than a pixel is visible on a linear axis. The two lines are also not on
-  comparable footings: the soft curve is evaluated at the demo's tiny `T` while
-  the Jevil line reports the paper's claim for its full construction. Neither is a
-  measurement of this demo, and the legend says so.
+  Jevil line at the axis depicts the original paper’s claimed pre-cliff shape.
+  The December 2026 [Feussner preprint, §7.4](https://opencryptology.org/2026/3284.pdf#page=21),
+  disputes that security claim for its studied profile. The HORS curve is evaluated
+  at the demo’s small `T`. Neither line measures a forgery probability for this demo.
 - **The plot is a real-number geometric illustration.** Over Goldilocks,
   plotting `f(g^i)` does not produce a smooth curve. So Panel 03 renders the
   cliff geometry in real-number coordinate space: the degree `D` and the

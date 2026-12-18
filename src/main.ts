@@ -86,9 +86,15 @@ function shell(): string {
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">Jevil trades gradual degradation for a sharp cliff. The paper derives about 124-bit classical security through <code>n*</code> for its full construction and recommended parameters. At <code>n*+1</code>, the worst case supplies enough fresh points to determine the secret polynomial. The estimate applies to that construction under its stated assumptions.</p>
+      <p class="cl-hero-why-text">The original preprint claims about 124-bit classical security through <code>n*</code> for its full construction. Later research challenges that claim for a specified profile. The classroom models the polynomial threshold.</p>
     </aside>
   </header>
+
+    <section class="panel" id="research-status" aria-labelledby="research-status-title">
+      <h2 id="research-status-title">Research status</h2>
+      <p class="panel-intro">Feussner’s <a href="https://opencryptology.org/2026/3284.pdf#page=21">December 2026 preprint, §7.4</a>, reports recovery of equivalent signing state within Jevil’s stated query budget for the profile it studied. The paper states that the findings have had no independent human technical verification. The result challenges the original pre-cliff security estimate for that profile.</p>
+      <p class="panel-intro"><code>D+1</code> distinct evaluations uniquely determine a polynomial of degree at most <code>D</code>.</p>
+    </section>
 
     <section class="panel" id="panel-key">
       <div class="panel-head"><span class="panel-num" aria-hidden="true">01</span><h2>Generate a key</h2></div>
@@ -270,9 +276,9 @@ function shell(): string {
         reuse bound after <code>r</code> signatures. It models the chance that
         all <code>K</code> positions in one fresh hash output fall among the
         positions already revealed. The model uses independent, uniform
-        positions from <code>T</code> values. The Jevil line sketches the paper's full construction:
-        negligible through the permitted budget and a sharp cliff when the next
-        signature supplies enough distinct evaluations.
+        positions from <code>T</code> values. The Jevil line sketches the original
+        proposal’s claimed shape, with a cliff when enough distinct evaluations become available.
+        See the <a href="#research-status">research status</a> for the challenge to pre-cliff security.
       </p>
       <p id="limited-use-tradeoffs" class="panel-intro">
         Other limited-use designs make different trade-offs between signature size,
@@ -299,11 +305,10 @@ function shell(): string {
           In SLH-DSA,
           <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205 §9</a>
           selects a FORS key using part of the message digest. This curve does
-          not estimate SLH-DSA security across signatures. The Jevil line sketches
-          the paper's claim for its full construction. The Jevil line
-          is drawn along the axis because a ~2<sup>&minus;124</sup> probability is
-          <em>negligible, not zero</em> — on a linear axis nothing else would be
-          visible. The figure shows the shape of the two failure modes; it is
+          not estimate SLH-DSA security across signatures. The Jevil line is drawn along
+          the axis to depict the original paper’s claimed pre-cliff probability as
+          <em>negligible, not zero</em>. Later research disputes the security claim
+          for the studied profile. The figure shows the shape of the two failure modes; it is
           schematic, not measured, and does not measure a forgery probability for
           either scheme. The paper discusses quantum-query limits separately in
           <a href="https://opencryptology.org/2026/1103.pdf#page=25">Jevil preprint §6.4</a>.</span>
@@ -569,7 +574,7 @@ async function doGenerate() {
   for (let count = 0; count <= nCliff + 1; count++) {
     const bound = Number(softProb(count, K, T).toPrecision(4));
     const jevil = count <= nStar
-      ? "Within budget, negligible in the paper’s model"
+      ? "Within budget in the original schematic"
       : "Cliff if enough distinct points are available";
     comparisonRows.push(`<tr><th scope="row" class="idx">${count}</th><td>${bound}</td><td>${jevil}</td></tr>`);
   }
