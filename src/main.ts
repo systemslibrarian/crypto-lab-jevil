@@ -407,7 +407,7 @@ function shell(): string {
           <dt>Forgery &middot; EUF-CMA</dt>
           <dd>In the security game, a forgery is a signature that verifies on a message never submitted to the signing oracle. <a href="https://opencryptology.org/2026/1103.pdf#page=7">Jevil’s Definition 2</a> caps those signing queries at <code>n*</code>. The classroom exhibit illustrates polynomial geometry.</dd>
           <dt>Post-quantum &middot; transparent</dt>
-          <dd>Quantum computers already exist. Q-Day would require one capable of compromising deployed public-key systems. Post-quantum describes a design intended to resist quantum adversaries under stated assumptions. Transparent means there is no trusted setup.</dd>
+          <dd>Quantum computers already exist. Fault tolerance keeps errors in check during a calculation. Q-Day would require enough capacity and speed to break a deployed public-key system in practice. Post-quantum describes a design intended to resist quantum adversaries under stated assumptions. Transparent means there is no trusted setup.</dd>
           <dt>Jevil’s quantum security target</dt>
           <dd>The 128-bit quantum target uses different parameters from the paper’s classical example. At the example’s four-element Poseidon2 capacity, the paper estimates about 2<sup>85</sup> quantum collision queries for commitment binding. The higher target depends on commitment parameters, the quantum query budget and conjectural quantum soundness for zk-WHIR. See <a href="https://opencryptology.org/2026/1103.pdf#page=25">Jevil preprint §6.4</a>. The classroom demo illustrates finite-field geometry.</dd>
           <dt>zk-WHIR commitment</dt>
