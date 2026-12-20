@@ -86,7 +86,7 @@ function shell(): string {
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">The original preprint claims about 124-bit classical security through <code>n*</code> for its full construction. Later research challenges that claim for a specified profile. The classroom models the polynomial threshold.</p>
+      <p class="cl-hero-why-text">The original paper (a preprint) claims about 124-bit classical security through <code>n*</code> for its full construction. Later research challenges that claim for a specified profile. The classroom models the polynomial threshold.</p>
     </aside>
   </header>
 
