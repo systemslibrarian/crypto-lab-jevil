@@ -1,0 +1,21 @@
+{
+  "checkedUtc": "2026-12-21T15:00:51.005447+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "catalogId": "CL11486",
+      "catalogRowAtCheck": 35052,
+      "doi": "10.6028/NIST.FIPS.205",
+      "crossrefDoi": "10.6028/nist.fips.205",
+      "title": "Stateless hash-based digital signature standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2024,
+      "publisher": "National Institute of Standards and Technology (U.S.)",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/fips/205/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.205"
+    }
+  ]
+}

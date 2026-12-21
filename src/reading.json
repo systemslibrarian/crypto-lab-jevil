@@ -1,0 +1,10 @@
+[
+  {
+    "label": "SLH-DSA comparison standard",
+    "citation": "National Institute of Standards and Technology (US). Stateless Hash-Based Digital Signature Standard. FIPS 205, NIST, 2024.",
+    "doi": "10.6028/NIST.FIPS.205",
+    "catalogId": "CL11486",
+    "checkedUtc": "2026-12-21",
+    "note": "The defining stateless hash-based signature standard for the separate signature-family comparison."
+  }
+]
