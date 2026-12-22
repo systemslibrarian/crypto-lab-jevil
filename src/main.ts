@@ -21,6 +21,7 @@ import {
 import { formatCount } from "./lagrange";
 import { renderPlot } from "./plot";
 import { renderCompare, softProb } from "./compare";
+import { mountJevilChallenge } from "./student-challenge";
 
 // ---------------------------------------------------------------- state ----
 // Field elements are bigint (base) or bigint[4] (tower); the UI is field-
@@ -89,6 +90,7 @@ function shell(): string {
       <p class="cl-hero-why-text">The original paper (a preprint) claims about 124-bit classical security through <code>n*</code> for its full construction. Later research challenges that claim for a specified profile. The classroom models the polynomial threshold.</p>
     </aside>
   </header>
+  <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
 
     <section class="panel" id="research-status" aria-labelledby="research-status-title">
       <h2 id="research-status-title">Research status</h2>
@@ -431,6 +433,9 @@ function shell(): string {
           <strong>Crypto-Lab</strong><span>The full suite of interactive demos.</span></a>
       </nav>
     </section>
+  </main>
+
+  <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 
     <footer class="scripture-footer">
       <a href="https://github.com/systemslibrarian/crypto-lab-jevil" target="_blank" rel="noopener">
@@ -443,8 +448,7 @@ function shell(): string {
         <a href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/" target="_blank" rel="noopener">crypto-lab-dilithium-seal</a>
       </p>
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
-    </footer>
-  </main>`;
+    </footer>`;
 }
 
 // ------------------------------------------------------------- handlers ----
@@ -901,3 +905,23 @@ function boot() {
 }
 
 boot();
+
+/** The panel stays on the page for good, so a student's program is never thrown away. */
+function mountChallenge(): void {
+  const challenge = $("#challenge");
+  mountJevilChallenge(challenge);
+
+  // boot() draws the panel's place, so the browser could not scroll to a #challenge link by itself.
+  // Earlier Challenge links in the Crypto Lab catalog used the two other names.
+  const openChallengeLinks = (): void => {
+    if (!["#challenge", "#student-adversary", "#attack-challenge"].includes(location.hash)) return;
+    history.replaceState(null, "", `${location.pathname}${location.search}#challenge`);
+    challenge.scrollIntoView({ block: "start", behavior: "instant" });
+  };
+  openChallengeLinks();
+  window.addEventListener("hashchange", openChallengeLinks);
+}
+
+// boot() draws the first key in a microtask, which makes the page longer. Mount the Challenge
+// after it, so that a link to the panel lands in the right place.
+setTimeout(mountChallenge, 0);

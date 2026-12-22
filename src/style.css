@@ -1082,6 +1082,72 @@ textarea {
   }
 }
 
+/* ---------- Student Challenge (the shared panel brings its own stylesheet) ---------- */
+.panels > .challenge-callout {
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-panel));
+}
+.panels > .challenge-callout a {
+  color: var(--text-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--btn-danger-bg);
+  --student-accent-hover: var(--danger-emph);
+  --student-accent-ink: #fff;
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--bg-inset);
+  --student-surface: var(--bg-panel);
+  --student-surface-2: var(--bg-inset);
+  --student-surface-3: var(--border);
+  --student-border: var(--border);
+  --student-border-strong: color-mix(in srgb, var(--border-strong) 80%, var(--text));
+  --student-text: var(--text-strong);
+  --student-text-dim: var(--text);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text);
+  --student-neutral-bg: var(--bg-inset);
+  --student-ok: var(--green);
+  --student-ok-bg: color-mix(in srgb, var(--green) 12%, var(--bg-panel));
+  --student-ok-ink: var(--text-strong);
+  --student-warning: var(--warn);
+  --student-warning-bg: color-mix(in srgb, var(--warn) 12%, var(--bg-panel));
+  --student-alarm: var(--danger-emph);
+  --student-alarm-bg: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+  --student-alarm-ink: var(--text-strong);
+  --student-mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
+  --student-display: "Fraunces", serif;
+  /* The same box and the same distance as the lab's other panels. */
+  margin-top: 28px;
+  padding: 26px 26px 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px -20px var(--shadow);
+  scroll-margin-top: 5rem;
+}
+/* The brighter red is for links. White text on it has only 2.7:1, so the run button keeps its own
+   red under the mouse and glows, as the lab's other red buttons do. */
+#challenge .action-btn.primary:hover {
+  background-color: var(--btn-danger-bg);
+  box-shadow: 0 0 22px -4px var(--accent);
+}
+/* The lab draws a box around inline code. A whole program and an empty input need no box. */
+#challenge :is(pre code, .student-query code:empty) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+@media (max-width: 560px) {
+  #challenge { padding: 20px 16px 22px; }
+}
+
 #further-reading, #further-reading * { box-sizing: border-box; }
 #further-reading {
   width: calc(100% - 2rem);

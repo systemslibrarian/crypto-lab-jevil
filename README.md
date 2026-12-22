@@ -33,6 +33,9 @@ classical estimate. Its 128-bit quantum target uses different parameters and
 depends on conjectural quantum soundness for zk-WHIR. The browser illustrates the
 cliff geometry using its own point sets and encoding (see [`KNOWN-GAPS.md`](./KNOWN-GAPS.md)).
 
+In the **Challenge**, students write the attack themselves in Python. They collect points from a
+demo signer that signs one message too many, calculate its polynomial, and sign a new message.
+
 ## Research status
 
 The December 2026 [Feussner preprint, §7.4](https://opencryptology.org/2026/3284.pdf#page=21), reports recovery of equivalent signing state within the stated query budget for the profile it studied. The paper reports no independent human technical verification. The original pre-cliff security claim is disputed for that profile. The classroom calculation still demonstrates the distinct-point interpolation threshold.
@@ -127,6 +130,53 @@ sufficient to reconstruct the demo polynomial. The transcript does not record
 which messages were signed, how many signing operations produced the points, or
 which points belonged to each signature.
 
+## Challenge: Forge With One Signature Too Many
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-jevil/#challenge) lets
+students write and run Python in the page. It has one exercise, at intermediate level. It uses the
+page's default settings: `n* = 3`, `K = 3`, the base field and an honest key. So the polynomial has
+degree at most 11, there are 24 positions, and 12 distinct points determine the polynomial.
+
+| Call | What the program receives |
+| --- | --- |
+| `oracle.info()` | the root hint, which is needed to calculate positions, and the public out-of-domain point |
+| `oracle.sign(message)` | the three `[position, value]` pairs of a message that the student chooses, at most 4 times |
+| `oracle.target()` | the target message. The signer signs nothing after this call |
+
+The signer's budget is 3 signatures, but the signer makes a mistake and gives 4. The program
+`forge(oracle)` returns three `[position, value]` pairs for the target message. No signature has
+shown any of the target's three positions, so a copied value cannot help. Every game makes a new
+polynomial and a new target message. A game is won only when all of these are true:
+
+1. The program asked for the target message.
+2. The three positions are the ones that the target message needs.
+3. The three values are the values of the secret polynomial at these positions.
+
+This lab has no public signature check, because it leaves out the proof system of the full scheme.
+The game therefore compares the answer with the output of the lab's own `sign()` function.
+
+Predicted results, calculated from theory and not from running the programs:
+
+| Program | Distinct points | Predicted success |
+| --- | --- | --- |
+| Four messages with 12 different positions (the worked solution) | 13 | 100% |
+| Four messages chosen without looking at their positions | 4 to 13 | 79530675/259108432, about 31% |
+| The worked solution with only 3 signatures | 10 | 0%: about 2^128 polynomials still fit |
+| The starter, which answers 0 for every value | 4 | 0% |
+
+The third row is a signer that respects its budget. It shows only that this attack needs more
+points. It says nothing about the security of the full scheme (see
+[Research status](#research-status)).
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An
+exception, a wrong return type or a timeout stops the run as an error and is never counted as a win.
+Keys, signatures and point counts come from the same code as the exhibits, in `src/jevil.ts`. The
+rules of the game are in `src/challenge/past-budget.ts`. Python runs in the browser with Pyodide,
+which is served from this site and is loaded only after the first run.
+
+The panel also offers `jevil-python-kit.zip`, made from the folder [`python/`](./python/). It plays
+the same game on the student's own computer with Python 3.10 or newer and nothing else to install.
+
 ## What Can Go Wrong
 
 - **The threshold counts distinct evaluations.** Going beyond `n*` leaves the paper’s signing allowance. In this model the polynomial becomes unique at `D+1` distinct points, so repeated coordinates can leave the threshold unmet after the budget has been passed. Full Jevil’s extractor also recovers commitment state under the paper’s assumptions.
@@ -175,6 +225,27 @@ npm run build     # produce the static site
 `e2e/claims.spec.ts`, which pins the states a single-run harness never reaches —
 an export verdict left describing a ledger that has since advanced, and key
 selectors moved without pressing **Generate key**.
+
+The Challenge adds these checks:
+
+```bash
+npm run test:python               # the Python kit
+npm run test:challenge-mutations  # proves that the Challenge tests notice a broken rule
+```
+
+- **12 unit tests** for the rules of the Challenge. They use Vitest and run as part of `npm test`,
+  after the core checks.
+- **12 tests for the Python kit**, which has its own separate Python version of the demo key and the
+  signatures. They also run as part of `npm test`.
+- **14 browser tests** in `e2e/challenge.spec.ts`. They run real Python in the page. `e2e/gate.ts`
+  also checks the panel after a finished run and after an error for accessibility problems.
+- **45 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one changes
+  the production build and makes a named test fail. The measured hashes are in
+  `mutation-evidence-challenge.json`.
+
+`python/fixtures/past-budget.json` holds a key, signatures and target messages that the page and the
+kit must both reproduce. They were calculated with the OpenSSL command line and GNU bc, not with
+this lab's code.
 
 CI runs the core test, the build, and the e2e suite on every push
 (`.github/workflows/verify.yml`) and deploys to GitHub Pages

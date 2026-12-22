@@ -1,0 +1,280 @@
+{
+  "recordedAt": "2026-12-22T05:06:16.825Z",
+  "testFile": "src/challenge/past-budget.test.ts",
+  "sourceSha256": "3888f3fbef7933fefb75d9c22a1adaad1059b31caf10233dafdbf40891da9197",
+  "baselineArtifactSha256": "bc0e8078654d8192444dfb3d3328e935dea12b6708ed27860a78a0c2e02ee5e0",
+  "restoredArtifactSha256": "bc0e8078654d8192444dfb3d3328e935dea12b6708ed27860a78a0c2e02ee5e0",
+  "mutations": [
+    {
+      "name": "a larger budget for the signer",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "95fb9206cde5e40e7b773e13033eb85b44b2d9834a286a33a276b9d46748ef1b",
+      "failedTest": "pins the page's default settings, the limits and what each call discloses"
+    },
+    {
+      "name": "fewer positions in one signature",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "8bf9fb092e064dcbce99f034b5e772a28d3ca8bcbdc94f0557bf38838a2d5866",
+      "failedTest": "pins the page's default settings, the limits and what each call discloses"
+    },
+    {
+      "name": "one more signature than the page says",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "7e2c9dbf8015fe0447d58dfbedcea528ef6a0b733dbaf0875fb3e985b85b9753",
+      "failedTest": "pins the page's default settings, the limits and what each call discloses"
+    },
+    {
+      "name": "one more free call than the page says",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "6057b0f991906c11250ff55a905da604891f75b943e9f91a4f57cf6ecd879dd5",
+      "failedTest": "pins the page's default settings, the limits and what each call discloses"
+    },
+    {
+      "name": "the signature limit is not applied",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "0f02d4d9cf3fde66ae3e001aa35235c123bfd01475d559f9b35fec4cc325977b",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "the free-call limit is not applied",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "2f532214a147bb7faf5cb970baa620460ac0147d124c768ca93e2582500dcd4e",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "longer messages are accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "2191a6b541918dad58bd6fc6d09bb20ebd8536d2331db8faac445c2f3202bf8a",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "the target message need not be asked for",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "22c075f3c37f25ca9646c8d8089b5f6d837319272d8910a822a437570b51601d",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the positions are dropped from the win",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "1cff6161d842b3c82a7e4ac163b7ad539225be333b4af0032be060963573fea1",
+      "failedTest": "needs the target message, its positions and all three values, each on its own"
+    },
+    {
+      "name": "positions count as right without a target message",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "58fd959cabcde97a35f7390a00a7b3f08f12039a14c01f992b7f6e9dd6292855",
+      "failedTest": "needs the target message, its positions and all three values, each on its own"
+    },
+    {
+      "name": "one right position is enough",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "e12eda0fd8c4809497ded0095a7d5777cc2be0dd8394d5becb10b5b0bfc9b495",
+      "failedTest": "needs the target message, its positions and all three values, each on its own"
+    },
+    {
+      "name": "two right values are enough",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "5e929338604f511873b6514cdaf07dbb52a27a36aaa9e4ed0ee3cc0010c3a032",
+      "failedTest": "needs the target message, its positions and all three values, each on its own"
+    },
+    {
+      "name": "the values are dropped from the win",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "6dc7f3cbe2cc01f8068d793f119a669d14ca27dec70606de9e59f74bae7f4817",
+      "failedTest": "needs the target message, its positions and all three values, each on its own"
+    },
+    {
+      "name": "the order of the pairs matters",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "682420e6e9891d0e072a9c268fac074635a9d1d5fc5f795f98ce9a60be67219a",
+      "failedTest": "needs the target message, its positions and all three values, each on its own"
+    },
+    {
+      "name": "every game has the same key",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "1d80d05552a4bd7b270193a8a7ec643c5756eb5a8fa0913163e576436d63a44d",
+      "failedTest": "makes a new key and a new target message for every game"
+    },
+    {
+      "name": "every game has the same target message",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "5f7ffe7f445725886ed97601f720eaa797f16a8531c38bfdc59c0458aef8504b",
+      "failedTest": "makes a new key and a new target message for every game"
+    },
+    {
+      "name": "one position of the target may be known",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "384a946796cd26e9f96172e9ba96c61b3f3432303faed23224458f15fdd1931a",
+      "failedTest": "picks a target whose three positions no signature has shown"
+    },
+    {
+      "name": "the target changes at every call",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "b7f03a24ed1494af360e2725b70c00074004a4439fc81252ecc614d07f042408",
+      "failedTest": "keeps the same target within one game and signs nothing after it"
+    },
+    {
+      "name": "the signer still signs after the target is known",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "26a077f33267fcac2ea4bfe2ca493b60f33eacd78b13a4e24abd9db5255243b3",
+      "failedTest": "keeps the same target within one game and signs nothing after it"
+    },
+    {
+      "name": "the signer returns the point x instead of the position",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "7bf34a1a0717b24e576afd60526e6666c00da008442f674ffcc848603fa4294a",
+      "failedTest": "gives the values that OpenSSL and bc calculated for the fixed seed"
+    },
+    {
+      "name": "signatures are not counted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "233ec1b089badaff5a6ee46605b8a8bd44032b3076a917197602940b7efb1dea",
+      "failedTest": "records the signed messages, the point counts and both signatures"
+    },
+    {
+      "name": "info gives the seed as the root hint",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "a1b0e5f342356374d5472d48b1b4d0cf2b06ce641614b7fb9b0559837d219839",
+      "failedTest": "pins the page's default settings, the limits and what each call discloses"
+    },
+    {
+      "name": "info withholds the value of the public point",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "e8cca22ab375ce219d424ee0c2d811e9dd54d2c249ac0f6dfc579d63ae2aa6e9",
+      "failedTest": "pins the page's default settings, the limits and what each call discloses"
+    },
+    {
+      "name": "eleven points count as enough in the explanation",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "eeea8d65aa1a850e712fdcccba1a53c7028020d41db4c4acfe1241ab68ae0a6d",
+      "failedTest": "needs 12 distinct points: 11 positions and the public point are enough, 10 positions are not"
+    },
+    {
+      "name": "twelve points count as too few in the explanation",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "cc2d8ed318e446384b8fe7e53b13c7812c810ec5e1dd9dfa6134b41f86ea739f",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the number of fitting polynomials is wrong",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "969e2db7b095e0c3756aa18c56a04f0e4e4bc6e2f9cc8f6a7cac87640c11cf5d",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the points within the budget include the fourth signature",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "2121103386a6f5b4ae9e99e7b9bcb6c56747c6c42c72b97e5ef2d7f76cae709a",
+      "failedTest": "records the signed messages, the point counts and both signatures"
+    },
+    {
+      "name": "line breaks are accepted in a message",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "8e33cb1074f78f917cbb6e4190b8534f010e7886d9b440ed2d68955db29ceb18",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "an empty message is accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "adf0e42eae75b9e745de5331ec3060237d623a6a3a2da5d7c61910a8c8a3b280",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "letters outside ASCII are accepted in a message",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "e87aeddc3eb4a1c59a91937095c8edb29ca2dd7f33542190bb5c5419b75968ac",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "a number is accepted as a message",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "88f21960566bbae16f1b5173f8493d1391ce2973a10f3be9ef855612d24f138f",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "the message about bytes is lost",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "d8453e43485a58820d2d30c86defa9627d230f35e77dea3acfab87e97bb46146",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "arguments to free calls are ignored",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "2b07f796496b2875f88eeacac62d353bf42315c768e0727ff946d8554fc63c34",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "any list counts as no argument",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "c4acb96f8a0d9a9361b6377426d1064de5e7d8ac885fbf41c319755af57bedfb",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "None is refused where the kit accepts it",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "33117ec2ca03a4fc161f0fb2561c7f9e03e38d54b799094027652f8eeb249a83",
+      "failedTest": "stops the game on a wrong message, an argument to a free call or too many calls"
+    },
+    {
+      "name": "four pairs are accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "06d11d3b2054ad1cc87a7b2b77f661ca377b75443ad4d8b09b383f6da5351118",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "a pair with three items is accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "204b1823272246f6f5c2aef9ffc43e45be3f3df0bd8c63534465ddeb13fcab03",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "position 24 is accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "03c5ab0d63118393688a032f79a7716dc96eb842902962c2152e7a9bf71a1013",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "negative positions are accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "6bd395a45d1dc30d7abd9b7ddc61ae0a0fc04b818ba075a4de118706543a7e21",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "positions with a fraction are accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "b15e3cf364b82f25778a27940ec7a3c1d7c50c957c8e89c2d7b06ab4adcc35c4",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "values that are not text are accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "7561360599133d9c9f6d0700bb22d8ebaa43a104ab15ade7725952d73ac5c348",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "the modulus is accepted as a value",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "92da622b7bd8903e1f9a284429df433983cb9103d59dc623c21144ef1ee5723a",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "zeros in front of a value are accepted",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "6c3577c252635592ef5aa87502d85187b0b0b2f6b85a8b4d64b1bcbb57e4ad77",
+      "failedTest": "stops the game on a wrong answer format and says what to change"
+    },
+    {
+      "name": "the record always says that the positions are right",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "aa850127ef222f5a78c917abfb040afcb93256d558839f25be7270bfdb2880db",
+      "failedTest": "records the signed messages, the point counts and both signatures"
+    },
+    {
+      "name": "the record gives the student answer as the signer signature",
+      "file": "src/challenge/past-budget.ts",
+      "artifactSha256": "47e99c6d02d91e9cfc9d9922346ed2430dfb64e308ddc17cebf3ee55ec72a65c",
+      "failedTest": "records the signed messages, the point counts and both signatures"
+    }
+  ],
+  "allKilled": true
+}

@@ -1,0 +1,65 @@
+{
+  "source": "The key, signatures and targets are this lab's own demo format, for one fixed seed. The three SHAKE256 vectors are from the NIST CAVP file SHAKE256ShortMsg.rsp (CAVS 19.0), as published in the pyca/cryptography repository.",
+  "computed_with": "OpenSSL 3.0.13 command line (openssl dgst -shake256 -xoflen) for every hash and GNU bc 1.07.1 for every calculation modulo 2^64 - 2^32 + 1. Each value is a sum with every power written out. Neither the lab's code nor the kit's code was used.",
+  "modulus": "18446744069414584321",
+  "shake256": [
+    { "message_hex": "", "output_hex": "46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762f" },
+    { "message_hex": "0f", "output_hex": "aabb07488ff9edd05d6a603b7791b60a16d45093608f1badc0c9cc9a9154f215" },
+    { "message_hex": "4a71964b", "output_hex": "7b7e12d2a520e232fde6c41dbbb2b8b74c2912fb3f15404f7304fe46691430c9" }
+  ],
+  "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "root_hint": "jv-479c4ce43b3f",
+  "public_point": ["12866675324190538961", "18054060091472448660"],
+  "coefficients": [
+    "14087023029928091722",
+    "17990065533324236753",
+    "13899119830068889007",
+    "15770839650136213059",
+    "4329134279918492601",
+    "10241114631644093947",
+    "16046710708382735055",
+    "6287522353735638396",
+    "8235225824982090815",
+    "3339270428597561640",
+    "6224359438063451245",
+    "16422516920237680421"
+  ],
+  "cases": [
+    {
+      "name": "12 different positions",
+      "signed": [
+        { "message": "message 0", "signature": [[0, "3745694143117084414"], [4, "4466776375484097280"], [9, "13204548444358869912"]] },
+        { "message": "message 1", "signature": [[8, "7258807140196055882"], [12, "12459477122261089923"], [21, "8144462804247648161"]] },
+        { "message": "message 2", "signature": [[3, "16319299667596121353"], [7, "12017548136259773150"], [15, "3670325946270428621"]] },
+        { "message": "message 3", "signature": [[5, "14082655193398263133"], [13, "15287383345086980111"], [14, "11944810487214923485"]] }
+      ],
+      "distinct_points": 13,
+      "target": "update-00000004",
+      "target_signature": [[6, "13323434561000554737"], [17, "13530209856178554958"], [19, "679779742528178035"]]
+    },
+    {
+      "name": "11 different positions",
+      "signed": [
+        { "message": "message 0", "signature": [[0, "3745694143117084414"], [4, "4466776375484097280"], [9, "13204548444358869912"]] },
+        { "message": "message 1", "signature": [[8, "7258807140196055882"], [12, "12459477122261089923"], [21, "8144462804247648161"]] },
+        { "message": "message 2", "signature": [[3, "16319299667596121353"], [7, "12017548136259773150"], [15, "3670325946270428621"]] },
+        { "message": "message 4", "signature": [[9, "13204548444358869912"], [18, "9613423361134714408"], [23, "9733256641761405850"]] }
+      ],
+      "distinct_points": 12,
+      "target": "update-00000004",
+      "target_signature": [[6, "13323434561000554737"], [17, "13530209856178554958"], [19, "679779742528178035"]]
+    },
+    {
+      "name": "10 different positions",
+      "signed": [
+        { "message": "message 0", "signature": [[0, "3745694143117084414"], [4, "4466776375484097280"], [9, "13204548444358869912"]] },
+        { "message": "message 1", "signature": [[8, "7258807140196055882"], [12, "12459477122261089923"], [21, "8144462804247648161"]] },
+        { "message": "message 2", "signature": [[3, "16319299667596121353"], [7, "12017548136259773150"], [15, "3670325946270428621"]] },
+        { "message": "message 7", "signature": [[6, "13323434561000554737"], [7, "12017548136259773150"], [21, "8144462804247648161"]] }
+      ],
+      "distinct_points": 11,
+      "target": "update-00000003",
+      "target_signature": [[13, "15287383345086980111"], [22, "17127255940600284099"], [23, "9733256641761405850"]]
+    }
+  ]
+}
