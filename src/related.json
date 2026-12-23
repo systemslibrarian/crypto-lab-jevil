@@ -1,0 +1,7 @@
+[
+  { "id": "sphincs-ledger", "title": "SPHINCS+ Ledger" },
+  { "id": "lms-ledger", "title": "LMS Ledger" },
+  { "id": "lms-xmss", "title": "LMS/XMSS" },
+  { "id": "mpcith-sign", "title": "MPCitH Sign" },
+  { "id": "dilithium-seal", "title": "Dilithium Seal" }
+]

@@ -16,6 +16,100 @@
       "crossrefPages": null,
       "officialSource": "https://csrc.nist.gov/pubs/fips/205/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.205"
+    },
+    {
+      "catalogId": "EP2002-0014",
+      "doi": "10.1007/3-540-45450-0_11",
+      "title": "Better than BiBa: Short One-Time Signatures with Fast Signing and Verifying",
+      "authors": [
+        "Leonid Reyzin",
+        "Natan Reyzin"
+      ],
+      "year": 2002,
+      "publisher": "Springer Science+Business Media",
+      "venue": "Information Security and Privacy",
+      "pages": "144-153",
+      "citation": "Leonid Reyzin and Natan Reyzin. Better than BiBa: Short One-Time Signatures with Fast Signing and Verifying. Information Security and Privacy (ACISP), 2002.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-45450-0_11",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row (the catalog writes 'One-time'). OpenAlex has no abstract for the DOI record; the note follows the abstract of OpenAlex's ePrint record of the same paper (2002/014) and the lab's own README, which cites its Section 3 for HORS."
+    },
+    {
+      "catalogId": "CL3920",
+      "doi": "10.1145/359168.359176",
+      "title": "How to share a secret",
+      "authors": [
+        "Adi Shamir"
+      ],
+      "year": 1979,
+      "publisher": "Association for Computing Machinery",
+      "venue": "Communications of the ACM",
+      "volume": "22",
+      "issue": "11",
+      "pages": "612-613",
+      "citation": "Adi Shamir. How to Share a Secret. Communications of the ACM 22(11), 1979.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/359168.359176",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row. The note follows the OpenAlex abstract."
+    },
+    {
+      "catalogId": "CL18794",
+      "doi": "10.1007/978-3-540-24654-1_7",
+      "title": "Multiple-Time Signature Schemes against Adaptive Chosen Message Attacks",
+      "authors": [
+        "Josef Pieprzyk",
+        "Huaxiong Wang",
+        "Chaoping Xing"
+      ],
+      "year": 2004,
+      "publisher": "Springer Science+Business Media",
+      "venue": "Selected Areas in Cryptography",
+      "pages": "88-100",
+      "citation": "Josef Pieprzyk, Huaxiong Wang and Chaoping Xing. Multiple-Time Signature Schemes against Adaptive Chosen Message Attacks. Selected Areas in Cryptography (SAC), 2004.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-24654-1_7",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row. OpenAlex has no abstract for the DOI record; the note follows the abstract of OpenAlex's institutional-repository record of the same paper."
+    },
+    {
+      "catalogId": "CL20946",
+      "doi": "10.1007/s10623-022-01008-4",
+      "title": "On subset-resilient hash function families",
+      "authors": [
+        "Quan Yuan",
+        "Mehdi Tibouchi",
+        "Masayuki Abe"
+      ],
+      "year": 2022,
+      "publisher": "Springer Nature",
+      "venue": "Designs, Codes and Cryptography",
+      "volume": "90",
+      "issue": "3",
+      "pages": "719-758",
+      "citation": "Quan Yuan, Mehdi Tibouchi and Masayuki Abe. On subset-resilient hash function families. Designs, Codes and Cryptography 90(3), 2022.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s10623-022-01008-4",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row. The note follows the OpenAlex abstract."
+    },
+    {
+      "catalogId": "CL254",
+      "doi": "10.1145/3319535.3363229",
+      "title": "The SPHINCS+ Signature Framework",
+      "authors": [
+        "Daniel J. Bernstein",
+        "Andreas Hülsing",
+        "Stefan Kölbl",
+        "Ruben Niederhagen",
+        "Joost Rijneveld",
+        "Peter Schwabe"
+      ],
+      "year": 2019,
+      "publisher": "Association for Computing Machinery",
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "2129-2146",
+      "citation": "Daniel J. Bernstein, Andreas Hülsing, Stefan Kölbl, Ruben Niederhagen, Joost Rijneveld and Peter Schwabe. The SPHINCS+ Signature Framework. ACM Conference on Computer and Communications Security (CCS), 2019.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3319535.3363229",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title, year and first author matched the Master Catalog row (OpenAlex writes 'SPHINCS +'). The note follows the OpenAlex abstract."
     }
   ]
 }

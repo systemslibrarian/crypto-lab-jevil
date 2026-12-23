@@ -1,5 +1,45 @@
 [
   {
+    "label": "Original HORS paper",
+    "citation": "Leonid Reyzin and Natan Reyzin. Better than BiBa: Short One-Time Signatures with Fast Signing and Verifying. Information Security and Privacy (ACISP), 2002.",
+    "doi": "10.1007/3-540-45450-0_11",
+    "catalogId": "EP2002-0014",
+    "checkedUtc": "2026-12-23",
+    "note": "Proposes a one-time signature with short signatures and fast signing and verifying that improves on Perrig's BiBa; it is the HORS paper behind the lab's K hash-selected positions per signature and the comparison chart's reuse curve."
+  },
+  {
+    "label": "Original threshold secret-sharing paper",
+    "citation": "Adi Shamir. How to Share a Secret. Communications of the ACM 22(11), 1979.",
+    "doi": "10.1145/359168.359176",
+    "catalogId": "CL3920",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows how to split a secret so that any k pieces rebuild it while k − 1 pieces reveal nothing about it; the lab's cliff is the rebuilding side of such a threshold, since D+1 distinct evaluations fix the polynomial, and the Challenge's forgery is that rebuilding step."
+  },
+  {
+    "label": "Few-time signatures under adaptive chosen-message attack",
+    "citation": "Josef Pieprzyk, Huaxiong Wang and Chaoping Xing. Multiple-Time Signature Schemes against Adaptive Chosen Message Attacks. Selected Areas in Cryptography (SAC), 2004.",
+    "doi": "10.1007/978-3-540-24654-1_7",
+    "catalogId": "CL18794",
+    "checkedUtc": "2026-12-23",
+    "note": "Describes multiple-time signatures, which may sign only a predetermined number of messages, and builds one from one-way functions and cover-free families that stays secure against adaptive chosen-message attacks, in which the attacker chooses the messages to be signed, as the grind mode and the Challenge program do."
+  },
+  {
+    "label": "Subset resilience, the property behind HORS reuse",
+    "citation": "Quan Yuan, Mehdi Tibouchi and Masayuki Abe. On subset-resilient hash function families. Designs, Codes and Cryptography 90(3), 2022.",
+    "doi": "10.1007/s10623-022-01008-4",
+    "catalogId": "CL20946",
+    "checkedUtc": "2026-12-23",
+    "note": "Analyzes subset resilience, first required by HORS: after r signatures it must be hard to find a new message whose hash-selected subset is covered by the subsets already revealed, the event that the comparison chart's HORS curve bounds; the paper also gives a generic quantum attack on the property."
+  },
+  {
+    "label": "Original SPHINCS+ and FORS paper",
+    "citation": "Daniel J. Bernstein, Andreas Hülsing, Stefan Kölbl, Ruben Niederhagen, Joost Rijneveld and Peter Schwabe. The SPHINCS+ Signature Framework. ACM Conference on Computer and Communications Security (CCS), 2019.",
+    "doi": "10.1145/3319535.3363229",
+    "catalogId": "CL254",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces the stateless hash-based signature framework SPHINCS+ and its new few-time signature FORS, with a security reduction from which its parameters are derived; SLH-DSA, the standard that the lab compares with Jevil, is built on it."
+  },
+  {
     "label": "SLH-DSA comparison standard",
     "citation": "National Institute of Standards and Technology (US). Stateless Hash-Based Digital Signature Standard. FIPS 205, NIST, 2024.",
     "doi": "10.6028/NIST.FIPS.205",

@@ -202,16 +202,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-
-- [crypto-lab-sphincs-ledger](https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/) — SLH-DSA (SPHINCS+), the stateless hash-based signature whose FORS layer Jevil echoes.
-- [crypto-lab-lms-ledger](https://systemslibrarian.github.io/crypto-lab-lms-ledger/) — LMS/HSS with LM-OTS one-time signatures ([RFC 8554 §4](https://www.rfc-editor.org/rfc/rfc8554.html#section-4)), stateful hash-based signatures (NIST SP 800-208).
-- [crypto-lab-lms-xmss](https://systemslibrarian.github.io/crypto-lab-lms-xmss/) — LMS and XMSS one-time-signature trees side by side.
-- [crypto-lab-mpcith-sign](https://systemslibrarian.github.io/crypto-lab-mpcith-sign/) — MPC-in-the-Head signatures, another hash/symmetric-only PQ approach.
-- [crypto-lab-dilithium-seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/) — ML-DSA (FIPS 204), the many-time PQ signature to reach for instead.
-
-**Standards reviewed 15 November 2026:** the lms-ledger entry above previously said "W-OTS+". LMS builds on LM-OTS ([RFC 8554 §4](https://www.rfc-editor.org/rfc/rfc8554.html#section-4)); WOTS+ ([RFC 8391 §3.1](https://www.rfc-editor.org/rfc/rfc8391.html#section-3.1)) is the XMSS family's one-time scheme.
-
 ## Testing
 
 ```bash
@@ -251,18 +241,37 @@ CI runs the core test, the build, and the e2e suite on every push
 (`.github/workflows/verify.yml`) and deploys to GitHub Pages
 (`deploy.yml`).
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original HORS paper.** Leonid Reyzin and Natan Reyzin. Better than BiBa: Short One-Time Signatures with Fast Signing and Verifying. Information Security and Privacy (ACISP), 2002. [doi:10.1007/3-540-45450-0_11](https://doi.org/10.1007/3-540-45450-0_11). Proposes a one-time signature with short signatures and fast signing and verifying that improves on Perrig's BiBa; it is the HORS paper behind the lab's K hash-selected positions per signature and the comparison chart's reuse curve.
+- **Original threshold secret-sharing paper.** Adi Shamir. How to Share a Secret. Communications of the ACM 22(11), 1979. [doi:10.1145/359168.359176](https://doi.org/10.1145/359168.359176). Shows how to split a secret so that any k pieces rebuild it while k − 1 pieces reveal nothing about it; the lab's cliff is the rebuilding side of such a threshold, since D+1 distinct evaluations fix the polynomial, and the Challenge's forgery is that rebuilding step.
+- **Few-time signatures under adaptive chosen-message attack.** Josef Pieprzyk, Huaxiong Wang and Chaoping Xing. Multiple-Time Signature Schemes against Adaptive Chosen Message Attacks. Selected Areas in Cryptography (SAC), 2004. [doi:10.1007/978-3-540-24654-1_7](https://doi.org/10.1007/978-3-540-24654-1_7). Describes multiple-time signatures, which may sign only a predetermined number of messages, and builds one from one-way functions and cover-free families that stays secure against adaptive chosen-message attacks, in which the attacker chooses the messages to be signed, as the grind mode and the Challenge program do.
+- **Subset resilience, the property behind HORS reuse.** Quan Yuan, Mehdi Tibouchi and Masayuki Abe. On subset-resilient hash function families. Designs, Codes and Cryptography 90(3), 2022. [doi:10.1007/s10623-022-01008-4](https://doi.org/10.1007/s10623-022-01008-4). Analyzes subset resilience, first required by HORS: after r signatures it must be hard to find a new message whose hash-selected subset is covered by the subsets already revealed, the event that the comparison chart's HORS curve bounds; the paper also gives a generic quantum attack on the property.
+- **Original SPHINCS+ and FORS paper.** Daniel J. Bernstein, Andreas Hülsing, Stefan Kölbl, Ruben Niederhagen, Joost Rijneveld and Peter Schwabe. The SPHINCS+ Signature Framework. ACM Conference on Computer and Communications Security (CCS), 2019. [doi:10.1145/3319535.3363229](https://doi.org/10.1145/3319535.3363229). Introduces the stateless hash-based signature framework SPHINCS+ and its new few-time signature FORS, with a security reduction from which its parameters are derived; SLH-DSA, the standard that the lab compares with Jevil, is built on it.
 - **SLH-DSA comparison standard.** National Institute of Standards and Technology (US). Stateless Hash-Based Digital Signature Standard. FIPS 205, NIST, 2024. [doi:10.6028/NIST.FIPS.205](https://doi.org/10.6028/NIST.FIPS.205). The defining stateless hash-based signature standard for the separate signature-family comparison.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [SPHINCS+ Ledger](https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/)
+- [LMS Ledger](https://systemslibrarian.github.io/crypto-lab-lms-ledger/)
+- [LMS/XMSS](https://systemslibrarian.github.io/crypto-lab-lms-xmss/)
+- [MPCitH Sign](https://systemslibrarian.github.io/crypto-lab-mpcith-sign/)
+- [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
