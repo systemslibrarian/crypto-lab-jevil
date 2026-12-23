@@ -1,6 +1,27 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the key panel distinguishes coefficient slots from the degree bound', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  const panel = page.locator('#panel-key');
+  const slots = panel.locator('.kv').filter({ hasText: 'coefficient slots M' });
+  const bound = panel.locator('.kv').filter({ hasText: 'degree bound D' });
+  await expect(slots.locator('code')).toHaveText('12');
+  await expect(bound.locator('code')).toHaveText('11');
+  await expect(panel).toContainText('largest exponent with a nonzero coefficient');
+  await page.getByLabel('Positions / sig').selectOption('4');
+  await expect(panel.locator('#param-pending')).toContainText('K=3');
+  await expect(bound.locator('code')).toHaveText('11');
+  await panel.getByRole('button', { name: 'Generate key' }).press('Enter');
+  await expect(slots.locator('code')).toHaveText('16');
+  await expect(bound.locator('code')).toHaveText('15');
+  await expect(panel.locator('#param-pending')).toBeHidden();
+  const scan = await new AxeBuilder({ page }).include('#panel-key')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the research notice scopes the disputed Jevil security claim', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('.');

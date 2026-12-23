@@ -101,7 +101,7 @@ function shell(): string {
     <section class="panel" id="panel-key">
       <div class="panel-head"><span class="panel-num" aria-hidden="true">01</span><h2>Generate a key</h2></div>
       <p class="panel-intro">
-        This demo's secret object is the coefficient vector of a random polynomial of degree at most <code>D</code> <code>f</code>. <strong>The coefficients are the secret polynomial.</strong>
+        This demo's secret object is the coefficient vector of a random polynomial <code>f</code> with degree at most <code>D</code>. For a nonzero polynomial, the actual degree is the largest exponent with a nonzero coefficient.
         The paper's budget <code>n*</code> sets a usage limit. The signer must still stop at the cap.
       </p>
       <div class="controls">
@@ -383,7 +383,7 @@ function shell(): string {
         points no longer guarantees unique reconstruction.
         The real scheme's commitment binds the degree and shuts that door; this
         demo shows the cliff <em>geometry</em> and trusts the signer to use a
-        genuine degree-<code>D</code> key. Full honesty in
+        polynomial of degree at most <code>D</code>. Full honesty in
         <a href="https://github.com/systemslibrarian/crypto-lab-jevil/blob/main/KNOWN-GAPS.md" target="_blank" rel="noopener"><code>KNOWN-GAPS.md</code></a>.
       </p>
     </section>
@@ -400,7 +400,7 @@ function shell(): string {
           <dd>&ldquo;Hash to Obtain a Random Subset&rdquo; — the scheme family where each signature reveals a hash-selected subset of secret values. FORS inside SLH-DSA / SPHINCS+ uses related hash-based techniques. SLH-DSA selects the FORS key as part of signing.</dd>
           <dt>Out-of-domain (OOD) point</dt>
           <dd>One free evaluation of <code>f</code> published in the key. It reduces by one the number of distinct in-domain points needed. For the displayed <code>K</code> values, the earliest possible threshold is still signing operation <code>n*+1</code> because each operation adds at most <code>K</code> points.</dd>
-          <dt>Degree <code>D</code> &middot; coefficients</dt>
+          <dt>Degree bound <code>D</code> &middot; coefficients</dt>
           <dd>The demo's recovered secret object is a polynomial <code>f</code> of degree at most <code>D</code>. Full Jevil stores a 32-byte seed and also needs zk-WHIR commitment state to sign.</dd>
           <dt>Lagrange interpolation</dt>
           <dd>The standard method to reconstruct the unique polynomial of degree at most <code>D</code> through <code>D+1</code> distinct points — the engine of the cliff.</dd>
@@ -527,8 +527,8 @@ async function doGenerate() {
     <div class="kv-grid">
       <div class="kv"><span>budget n*</span><code>${p.nStar}</code></div>
       <div class="kv"><span>positions K</span><code>${p.K}</code></div>
-      <div class="kv"><span>coefficients M = (n*+1)&middot;K</span><code>${p.M}</code></div>
-      <div class="kv"><span>degree D = M&minus;1</span><code>${p.D}</code></div>
+      <div class="kv"><span>coefficient slots M = (n*+1)&middot;K</span><code>${p.M}</code></div>
+      <div class="kv"><span>degree bound D = M&minus;1</span><code>${p.D}</code></div>
       <div class="kv"><span>domain T (demo)</span><code>${p.T}</code></div>
       <div class="kv danger-kv"><span>earliest operation that could supply enough distinct points</span><code>n*+1 = ${p.nCliff}</code></div>
     </div>
@@ -789,7 +789,7 @@ function renderRecovery(cliff: CliffStatus<any>) {
         <code>n*</code> with impunity. (It would take <code>${real + 1}</code> points to pin down the
         real key — more than the budget yields.)</p>
       <p class="escape-note"><strong>This is exactly what the zk-WHIR commitment prevents.</strong>
-        It binds the public key to a genuine degree-<code>${key.params.D}</code> polynomial, so a signer
+        It binds the public key to a polynomial of degree at most <code>${key.params.D}</code>, so a signer
         can't smuggle in extra degree to dodge the cliff. The demo omits that commitment
         (<a href="${GAPS_LINK}" target="_blank" rel="noopener">why</a>) precisely so you can see what its
         absence would allow.</p>`;

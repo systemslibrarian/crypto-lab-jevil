@@ -170,10 +170,11 @@ spec `n*=1, K=16 → D=31`.
   leaves signer identity, signature validity and ledger history unverified.
 - **No signature serialization.** Real Jevil signatures are ~40 KB–500 KB
   (commitment openings); we keep evaluations as field elements in memory.
-- **No formal security machinery.** No EUF-CMA hardness argument, no
-  Fiat–Shamir batching, no Merkle multiproofs, no proof of the `~124-bit`
-  existential-unforgeability bound for signatures `1..n*` (we assert it, the
-  paper proves it).
+- **No formal security machinery.** The demo omits the proof system and has no
+  existential-unforgeability guarantee. The original preprint's roughly
+  124-bit classical estimate applies to its full construction under its stated
+  assumptions. See the [Research status section](./README.md#research-status)
+  for the subsequent dispute and its scope.
 
 ---
 
