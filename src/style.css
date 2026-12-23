@@ -192,6 +192,64 @@ h3 {
 .cl-hero-why-label{color:var(--danger-emph);}
 .cl-hero-why-text{color:var(--text);}
 
+/* -------------------------------------------------------- exhibit strip -- */
+/* The strip. --strip-line is the cell boundary, the lab's control-border colour
+   (--border-strong: 3.69:1 on --bg, 3.47:1 on --bg-panel). Each cell draws its own
+   top and left line; the list draws the right and bottom edge, so every cell keeps
+   a 3:1 edge. The global `a:hover` underline is cleared so that only the current
+   cell carries the accent line. The current number uses --danger-emph, the lab's
+   red for small text. */
+.exhibit-strip { --strip-line: var(--border-strong); margin: 0; }
+.exhibit-strip > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: normal;
+  cursor: pointer;
+}
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-dim); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--bg-panel)); border-bottom-color: transparent; }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
+.exhibit-strip-item[aria-current="true"] .exhibit-strip-num { color: var(--danger-emph); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* A strip link lands the exhibit's top just under the sticky top bar (#challenge sets its own). */
+.panels > .panel { scroll-margin-top: 5rem; }
+
 /* --------------------------------------------------------------- panels -- */
 .panels {
   display: flex;
@@ -896,52 +954,6 @@ textarea:focus-visible {
   font-size: 22px;
 }
 
-/* ------------------------------------------------------------- related -- */
-.related-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-}
-.related-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background-color: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  color: var(--text);
-}
-.related-card:hover {
-  border-color: var(--accent);
-}
-.related-card strong {
-  font-family: "Fraunces", serif;
-  font-size: 17px;
-  color: var(--text-strong);
-}
-.related-card span {
-  font-size: 12.5px;
-  color: var(--text-dim);
-}
-
-/* -------------------------------------------------------------- footer -- */
-.scripture-footer {
-  text-align: center;
-  padding: 2rem 1rem;
-  font-size: 0.85rem;
-  border-top: 1px solid var(--border);
-  color: var(--text-dim);
-  margin-top: 2rem;
-}
-.scripture-footer p {
-  font-family: "Fraunces", serif;
-  font-style: italic;
-  color: var(--text-dim);
-  max-width: 52ch;
-  margin: 16px auto 0;
-}
-
 /* ------------------------------------------------------------ utilities -- */
 .hidden {
   display: none !important;
@@ -1123,8 +1135,8 @@ textarea {
   --student-alarm-ink: var(--text-strong);
   --student-mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
   --student-display: "Fraunces", serif;
-  /* The same box and the same distance as the lab's other panels. */
-  margin-top: 28px;
+  /* The same box as the lab's other panels; the panels' gap sets the distance. */
+  margin-top: 0;
   padding: 26px 26px 28px;
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -1147,29 +1159,36 @@ textarea {
 @media (max-width: 560px) {
   #challenge { padding: 20px 16px 22px; }
 }
+/* A closed <details> in the panel (the worked solution, the Python reference) keeps its content out
+   of layout. Chrome otherwise lays the hidden content out below the summary, where it runs past the
+   end of the page, and a find-in-page search would open the worked solution by itself. */
+#challenge details:not([open]) > :not(summary) { display: none; }
 
-/* Further reading and Related demos (src/further-reading.ts) stand between the Challenge and the footer,
-   in #app's column, with the left and right edges of the panels above them. */
-#further-reading, #further-reading * { box-sizing: border-box; }
+/* ------------------------------------------------- end of the page -- */
+/* Further reading and Related demos (src/further-reading.ts) and the scripture footer
+   follow <main> in #app's column, with the left and right edges of the panels above. */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
 #further-reading {
-  margin: 28px 0 1.5rem;
+  margin: 2.5rem 0 1.5rem;
   padding: 1.25rem 1.25rem 1rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: var(--bg-panel);
-  color: var(--text);
-  overflow-wrap: anywhere;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+/* Links in running text carry an underline, not colour alone (WCAG 1.4.1). */
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
-.related-demos { box-sizing: border-box; margin: 0 0 1.5rem; }
-.related-demos h2 { margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.3; }
-.related-demos ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
 .related-demos a {
   display: inline-block;
-  padding: 0.4rem 0.75rem;
+  padding: .4rem .75rem;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   color: var(--accent);
@@ -1177,6 +1196,9 @@ textarea {
 }
 .related-demos a:hover,
 .related-demos a:focus-visible { border-color: var(--accent); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; font-family: "Fraunces", serif; font-style: italic; }
+.scripture-footer .footer-links { font-family: inherit; font-style: normal; font-size: .85rem; }
 @media (max-width: 480px) {
-  #further-reading { padding: 1rem 0.9rem 0.85rem; }
+  #further-reading { padding: 1rem .9rem .85rem; }
 }

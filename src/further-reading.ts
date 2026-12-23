@@ -1,7 +1,7 @@
 // src/further-reading.ts — Further reading and Related demos at the end of the page.
 //
 // This page is drawn in TypeScript, footer included, so a static block in index.html cannot stand
-// between the Challenge and the footer. The two sections are rendered here from src/reading.json and
+// between <main> and the footer. The two sections are rendered here from src/reading.json and
 // src/related.json with exactly the markup that scripts/reading-sync.mjs writes (copied from it).
 // The script itself writes the same lists into README.md (package.json "readingTargets").
 

@@ -92,6 +92,17 @@ function shell(): string {
     </aside>
   </header>
   <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+  <nav class="exhibit-strip" aria-label="Exhibits">
+    <ol role="list">
+      <li><a class="exhibit-strip-item" href="#panel-key"><span class="exhibit-strip-num" aria-hidden="true">01</span> Generate a key</a></li>
+      <li><a class="exhibit-strip-item" href="#panel-sign"><span class="exhibit-strip-num" aria-hidden="true">02</span> Sign messages</a></li>
+      <li><a class="exhibit-strip-item" href="#panel-cliff"><span class="exhibit-strip-num" aria-hidden="true">03</span> The cliff</a></li>
+      <li><a class="exhibit-strip-item" href="#panel-recover"><span class="exhibit-strip-num" aria-hidden="true">04</span> Secret recovered</a></li>
+      <li><a class="exhibit-strip-item" href="#panel-ledger"><span class="exhibit-strip-num" aria-hidden="true">05</span> Public ledger</a></li>
+      <li><a class="exhibit-strip-item" href="#panel-compare"><span class="exhibit-strip-num" aria-hidden="true">06</span> Soft slope vs sharp cliff</a></li>
+      <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</a></li>
+    </ol>
+  </nav>
 
     <section class="panel" id="research-status" aria-labelledby="research-status-title">
       <h2 id="research-status-title">Research status</h2>
@@ -419,34 +430,17 @@ function shell(): string {
       </details>
     </section>
 
-    <section class="prose related">
-      <h2>Related Crypto-Lab demos</h2>
-      <nav class="related-grid" aria-label="Related Crypto-Lab demos">
-        <a class="related-card" href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/" target="_blank" rel="noopener">
-          <strong>RSA Forge</strong><span>Textbook RSA, OAEP, PSS, and forgery attacks.</span></a>
-        <a class="related-card" href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/" target="_blank" rel="noopener">
-          <strong>Dilithium Seal</strong><span>ML-DSA lattice signatures, end to end.</span></a>
-        <a class="related-card" href="https://systemslibrarian.github.io/crypto-lab-sphincs-ledger/" target="_blank" rel="noopener">
-          <strong>SPHINCS Ledger</strong><span>SLH-DSA / FORS &mdash; a standardized stateless hash-based signature.</span></a>
-        <a class="related-card" href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/" target="_blank" rel="noopener">
-          <strong>Kyber Vault</strong><span>ML-KEM key encapsulation, visualized.</span></a>
-        <a class="related-card" href="https://crypto-lab.systemslibrarian.dev/" target="_blank" rel="noopener">
-          <strong>Crypto-Lab</strong><span>The full suite of interactive demos.</span></a>
-      </nav>
-    </section>
+    <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
   </main>
-
-  <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 
   ${furtherReadingHtml}
 
   ${relatedDemosHtml}
 
-    <footer class="scripture-footer">
-      <a href="https://github.com/systemslibrarian/crypto-lab-jevil" target="_blank" rel="noopener">
-        github.com/systemslibrarian/crypto-lab-jevil</a>
-      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
-    </footer>`;
+  <footer class="scripture-footer">
+    <p class="footer-links"><a href="https://github.com/systemslibrarian/crypto-lab-jevil" target="_blank" rel="noopener">github.com/systemslibrarian/crypto-lab-jevil</a></p>
+    <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+  </footer>`;
 }
 
 // ------------------------------------------------------------- handlers ----
@@ -880,9 +874,51 @@ function signedMessageMarkup(message: string): string {
   return `<span class="signed-message">${escapeHtml(JSON.stringify(message))}</span> (${length} UTF-8 ${length === 1 ? "byte" : "bytes"})`;
 }
 
+// -------------------------------------------------------- exhibit strip ----
+/**
+ * The strip under the Challenge callout links to every exhibit and to the Challenge.
+ * Exhibit 04 is drawn only once the cliff is reached, so its cell comes and goes with
+ * the panel and carries the panel's own title ("Signer escaped the cliff" for a
+ * malicious key). The cell of the exhibit in the middle of the screen is marked current.
+ */
+function wireExhibitStrip(): void {
+  const list = $("nav.exhibit-strip ol");
+  const links = Array.from(list.querySelectorAll<HTMLAnchorElement>("a.exhibit-strip-item"));
+  const recoverPanel = $("#panel-recover");
+  const recoverTitle = $("#panel-recover h2");
+  const recoverLink = links.find((link) => link.getAttribute("href") === "#panel-recover")!;
+  const recoverCell = recoverLink.parentElement!;
+  const cellAfterRecover = recoverCell.nextElementSibling!;
+  const syncRecoverCell = () => {
+    const shown = !recoverPanel.classList.contains("hidden");
+    if (shown && !recoverCell.isConnected) list.insertBefore(recoverCell, cellAfterRecover);
+    if (!shown && recoverCell.isConnected) recoverCell.remove();
+    recoverLink.lastChild!.textContent = ` ${recoverTitle.textContent ?? ""}`;
+  };
+  syncRecoverCell();
+  const panelWatch = new MutationObserver(syncRecoverCell);
+  panelWatch.observe(recoverPanel, { attributes: true, attributeFilter: ["class"] });
+  panelWatch.observe(recoverTitle, { childList: true, characterData: true, subtree: true });
+
+  const markCurrent = (link: HTMLAnchorElement) => {
+    for (const other of links) other.removeAttribute("aria-current");
+    link.setAttribute("aria-current", "true");
+  };
+  markCurrent(links[0]);
+  const linkFor = new Map(links.map((link) => [document.querySelector(link.getAttribute("href")!)!, link]));
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) if (entry.isIntersecting) markCurrent(linkFor.get(entry.target)!);
+    },
+    { rootMargin: "-45% 0px -50% 0px" },
+  );
+  for (const target of linkFor.keys()) spy.observe(target);
+}
+
 // ----------------------------------------------------------------- boot ----
 function boot() {
   $("#app").innerHTML = shell();
+  wireExhibitStrip();
   const generate = guard(doGenerate);
   const signHonest = guard(doSignHonest);
   $("#btn-gen").addEventListener("click", generate);

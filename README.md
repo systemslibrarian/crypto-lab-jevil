@@ -267,6 +267,7 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [LMS/XMSS](https://systemslibrarian.github.io/crypto-lab-lms-xmss/)
 - [MPCitH Sign](https://systemslibrarian.github.io/crypto-lab-mpcith-sign/)
 - [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+- [RSA Forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/)
 
 <!-- END GENERATED RELATED DEMOS -->
 
