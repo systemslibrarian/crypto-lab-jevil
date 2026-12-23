@@ -29,7 +29,7 @@
     "doi": "10.1007/s10623-022-01008-4",
     "catalogId": "CL20946",
     "checkedUtc": "2026-12-23",
-    "note": "Analyzes subset resilience, first required by HORS: after r signatures it must be hard to find a new message whose hash-selected subset is covered by the subsets already revealed, the event that the comparison chart's HORS curve bounds; the paper also gives a generic quantum attack on the property."
+    "note": "Analyzes subset resilience, the property HORS first required: it must be hard to find r messages and one more, different message whose hash-selected subset is covered by the union of theirs, the event that the comparison chart's HORS curve bounds; the paper also gives a generic quantum attack on the property."
   },
   {
     "label": "Original SPHINCS+ and FORS paper",
