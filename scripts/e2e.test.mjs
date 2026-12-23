@@ -177,7 +177,8 @@ async function st(p) {
       const value = e.querySelector("code").textContent.trim();
       if (label.startsWith("budget")) kv.nStar = Number(value);
       else if (label.startsWith("positions")) kv.K = Number(value);
-      else if (label.startsWith("coefficients")) kv.M = Number(value);
+      // 0026ba1 renamed this row to "coefficient slots M = (n*+1)·K"; the value is the same M.
+      else if (label.startsWith("coefficients") || label.startsWith("coefficient slots")) kv.M = Number(value);
       else if (label.startsWith("degree")) kv.D = Number(value);
       else if (label.startsWith("domain")) kv.T = Number(value);
       // a24074f renamed "cliff fires at signature" to the more exact
