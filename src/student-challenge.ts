@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from "./native-kit-notice";
 // src/student-challenge.ts — The words of the Challenge panel and its place in the shared workspace.
 
 import "crypto-lab-hidden-bit/experiments/style.css";
@@ -107,6 +108,7 @@ export function mountJevilChallenge(panel: HTMLElement): StudentWorkspace {
     pythonKit: { href: "jevil-python-kit.zip", label: "Download the Python kit" },
     exportFilename: "jevil-challenge.json",
     onMount: (mounted) => {
+      addNativeKitNotice(mounted);
       // The shared quick reference says that forge() returns a message and a tag. Here it returns a list.
       for (const item of mounted.querySelectorAll("#student-python-reference li")) {
         if (item.textContent?.includes("return m, t")) item.innerHTML = QUICK_REFERENCE;

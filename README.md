@@ -176,6 +176,8 @@ which is served from this site and is loaded only after the first run.
 
 The panel also offers `jevil-python-kit.zip`, made from the folder [`python/`](./python/). It plays
 the same game on the student's own computer with Python 3.10 or newer and nothing else to install.
+Run only your own or trusted Python files. The native runner executes them with your local
+account’s permissions.
 
 ## What Can Go Wrong
 
