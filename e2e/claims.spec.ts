@@ -47,7 +47,8 @@ async function params(page: Page): Promise<Record<string, number>> {
       const n = Number(/(\d+)\s*$/.exec(value)?.[1]);
       if (label.startsWith('budget')) out.nStar = n;
       else if (label.startsWith('positions')) out.K = n;
-      else if (label.startsWith('coefficients')) out.M = n;
+      // 0026ba1 renamed this row to 'coefficient slots M = (n*+1)·K'; the value is the same M.
+      else if (label.startsWith('coefficients') || label.startsWith('coefficient slots')) out.M = n;
       else if (label.startsWith('degree')) out.D = n;
       else if (label.startsWith('domain')) out.T = n;
       // a24074f renamed this row; it still shows n*+1 = <nCliff>.
