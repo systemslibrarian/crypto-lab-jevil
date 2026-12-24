@@ -227,7 +227,7 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 
 - **12 unit tests** for the rules of the Challenge. They use Vitest and run as part of `npm test`,
   after the core checks.
-- **12 tests for the Python kit**, which has its own separate Python version of the demo key and the
+- **19 tests for the Python kit**, which has its own separate Python version of the demo key and the
   signatures. They also run as part of `npm test`.
 - **14 browser tests** in `e2e/challenge.spec.ts`. They run real Python in the page. `e2e/gate.ts`
   also checks the panel after a finished run and after an error for accessibility problems.
