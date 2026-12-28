@@ -583,18 +583,18 @@ async function doGenerate() {
 async function doSignHonest() {
   if (!key || !ledger) return flash("Generate a key first.");
   const msg = $<HTMLTextAreaElement>("#msg").value;
-  const before = checkCliff(key, ledger).distinct;
+  const before = ledger.ledgerPoints().length;
   const sig = await sign(key, msg, ledger.signatures.length + 1, ledger.usedX());
   ledger.add(sig);
   const after = checkCliff(key, ledger);
   reportSign(sig.fresh, before, after, `Honest sign of ${signedMessageMarkup(msg)}`);
-  update();
+  update(after);
 }
 
 async function doGrind() {
   if (!key || !ledger) return flash("Generate a key first.");
-  if (checkCliff(key, ledger).reached) return flash("Cliff already reached &mdash; the secret is already public.");
-  const before = checkCliff(key, ledger).distinct;
+  const before = ledger.ledgerPoints().length;
+  if (before >= key.params.D + 1) return flash("Cliff already reached &mdash; the secret is already public.");
   const dr = await findDisjointMessage(key, ledger.usedX(), grindNonce);
   grindNonce += dr.noncesTried; // resume at the next untried nonce
   const sig = await sign(key, dr.message, ledger.signatures.length + 1, ledger.usedX());
@@ -606,7 +606,7 @@ async function doGrind() {
     after,
     `&#9889; Grind picked &ldquo;${escapeHtml(dr.message)}&rdquo; (${dr.noncesTried} tries) &mdash; all ${sig.fresh} positions fresh`,
   );
-  update();
+  update(after);
 }
 
 function reportSign(fresh: number, before: number, after: CliffStatus<any>, label: string) {
@@ -667,9 +667,10 @@ function doExport() {
 }
 
 // --------------------------------------------------------- live update ----
-function update() {
+/** Pass the status when the caller has just computed it: past the cliff it is slow. */
+function update(known?: CliffStatus<any>) {
   if (!key || !ledger) return;
-  const cliff = checkCliff(key, ledger);
+  const cliff = known ?? checkCliff(key, ledger);
 
   // Retire an export verdict that described an earlier ledger.
   ledgerStamp = `${key.rootHint}:${ledger.signatures.length}:${cliff.distinct}`;
