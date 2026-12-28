@@ -575,7 +575,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / export verdict retired`);
 
   // --- Malicious signer: the cliff fires and recovers the WRONG polynomial, so
-  // panel 04 renders an entirely different subtree (no table, an "escaped"
+  // panel 04 renders an entirely different subtree (no table, its own
   // verdict) and the meter's own aria-valuetext changes. None of this is
   // reachable from the shipped defaults.
   await page.locator('#sel-signer').selectOption('malicious');
@@ -583,8 +583,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#key-out')).toContainText('Malicious signer');
   await scan(page, `${theme} / malicious key generated`);
   await grindToCliff(page, theme, 'malicious');
-  await expect(page.locator('#recover-out')).toContainText('SIGNER ESCAPED');
-  await expect(page.locator('#cliff-status')).toContainText('the key escaped');
+  await expect(page.locator('#recover-out')).toContainText('ADVERTISED RECOVERY FAILED');
+  await expect(page.locator('#cliff-status')).toContainText('the real key is public');
   await scan(page, `${theme} / malicious signer escaped the cliff`);
 
   // --- Tower field: 78-digit coefficients everywhere. This is the reflow case.

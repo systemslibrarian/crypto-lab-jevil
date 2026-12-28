@@ -614,8 +614,14 @@ function reportSign(fresh: number, before: number, after: CliffStatus<any>, labe
   const tail = after.reached
     ? `&mdash; <strong class="danger-text">cliff reached: ${after.distinct} &ge; ${after.needed}.</strong>`
     : `${remaining} more distinct point${remaining === 1 ? "" : "s"} to the cliff.`;
+  const { nStar } = key!.params;
+  const count = ledger!.signatures.length;
+  const overBudget = count > nStar
+    ? ` <strong class="danger-text">Over budget:</strong> this is signature ${count} and <code>n* = ${nStar}</code>.
+       A real signer must stop at ${nStar}.`
+    : "";
   $("#sign-hint").innerHTML =
-    `${label}: +${fresh} distinct (${before} &rarr; ${after.distinct}). ${tail}`;
+    `${label}: +${fresh} distinct (${before} &rarr; ${after.distinct}). ${tail}${overBudget}`;
 }
 
 function flash(msg: string) {
@@ -686,19 +692,23 @@ function update() {
   // Honest signing can push distinct past needed; clamp so valuenow stays a
   // valid progressbar value within [valuemin, valuemax].
   meter.setAttribute("aria-valuenow", String(Math.min(cliff.distinct, cliff.needed)));
+  // A malicious key: the advertised recovery fails. `realKeyPublic` says whether
+  // the public points already determine the real, higher-degree key as well.
   const escaped = cliff.reached && key.degreeBoost > 0;
   meter.setAttribute(
     "aria-valuetext",
     `${cliff.distinct} of ${cliff.needed} distinct points` +
       (cliff.reached
         ? escaped
-          ? " — cliff reached, but the malicious key escaped"
+          ? cliff.realKeyPublic
+            ? " — advertised recovery failed, but the real key is public"
+            : " — signer escaped the advertised cliff for now"
           : " — cliff reached, secret recovered"
         : ""),
   );
 
-  // Disable the grind once the cliff has fired (the secret is already public,
-  // or — for a malicious key — has provably escaped the advertised cliff).
+  // Disable the grind once the advertised cliff has fired. An honest key is public
+  // then. A malicious key is public too, or one distinct point away from it.
   const grind = $<HTMLButtonElement>("#btn-grind");
   grind.disabled = cliff.reached;
   grind.setAttribute("aria-disabled", String(cliff.reached));
@@ -718,9 +728,14 @@ function update() {
   if (escaped) {
     status.className = "cliff-status escaped shake";
     status.innerHTML =
-      `&#9888; <strong>Cliff fired — but the key escaped.</strong> ${cliff.distinct} points reached ` +
+      `&#9888; <strong>${
+        cliff.realKeyPublic
+          ? "Advertised recovery failed — but the real key is public."
+          : "Signer escaped the advertised cliff — for now."
+      }</strong> ${cliff.distinct} points reached ` +
       `D+1 = ${cliff.needed}, yet the recovered degree-${key.params.D} polynomial is <em>not</em> the ` +
-      `signer's key (it is secretly degree ${key.params.D + key.degreeBoost}). The degree bound failed to describe this signer’s polynomial.`;
+      `signer's key (it is secretly degree ${key.params.D + key.degreeBoost}). The degree bound failed to describe this signer’s polynomial. ` +
+      `The real key needs ${cliff.realNeeded} points, and ${cliff.distinct} are public.`;
   } else if (cliff.reached) {
     status.className = "cliff-status danger shake";
     status.innerHTML =
@@ -769,20 +784,34 @@ function renderRecovery(cliff: CliffStatus<any>) {
 
   // Malicious key: the advertised cliff fired but recovered the wrong polynomial.
   if (key.degreeBoost > 0) {
-    title.textContent = "Signer escaped the cliff";
+    title.textContent = "Signer escaped the advertised cliff";
     intro.classList.add("hidden");
     const real = key.params.D + key.degreeBoost;
+    const moved = cliff.realNeeded - cliff.needed;
+    const short = cliff.realNeeded - cliff.distinct;
+    const verdict = cliff.realKeyPublic
+      ? "ADVERTISED RECOVERY FAILED &mdash; but the real key is public now."
+      : "SIGNER ESCAPED THE ADVERTISED CLIFF &mdash; for now.";
+    const keyState = cliff.realKeyPublic
+      ? `That does not keep the key secret. It would take <code>${cliff.realNeeded}</code> points to determine
+        a degree-<code>${real}</code> polynomial, and <code>${cliff.distinct}</code> are public. This page
+        interpolated again at degree <code>${real}</code>, and the hash of the result matches the published
+        coefficient fingerprint. The extra degree moved the cliff by ${moved === 1 ? "one point" : `${moved} points`}.
+        It did not remove it.`
+      : `It would take <code>${cliff.realNeeded}</code> points to determine the real key, and
+        <code>${cliff.distinct}</code> are public. ${
+          short === 1 ? "One more distinct evaluation exposes" : `${short} more distinct evaluations expose`
+        } it.`;
     $("#recover-out").innerHTML = `
-      <div class="verdict escaped" role="status">SIGNER ESCAPED &mdash; the cliff did not recover the key.</div>
+      <div class="verdict escaped" role="status">${verdict}</div>
       <p class="escape-note">At the advertised cliff (<code>D+1 = ${cliff.needed}</code> points)
-        anyone can interpolate the unique degree-<code>${key.params.D}</code> polynomial through the
-        public points — but the signer's real key is degree <code>${real}</code>, so that interpolation
-        is the <em>wrong</em> polynomial. The key stays secret, and the signer has oversigned past
-        <code>n*</code> with impunity. (It would take <code>${real + 1}</code> points to pin down the
-        real key — more than the budget yields.)</p>
+        anyone can interpolate the polynomial of degree at most <code>${key.params.D}</code> through
+        <code>${cliff.needed}</code> public points. This signer's real key is degree <code>${real}</code>,
+        so that polynomial is the <em>wrong</em> one.</p>
+      <p class="escape-note" id="real-key-state">${keyState}</p>
       <p class="escape-note"><strong>This is exactly what the zk-WHIR commitment prevents.</strong>
         It binds the public key to a polynomial of degree at most <code>${key.params.D}</code>, so a signer
-        can't smuggle in extra degree to dodge the cliff. The demo omits that commitment
+        can't smuggle in extra degree to move the cliff. The demo omits that commitment
         (<a href="${GAPS_LINK}" target="_blank" rel="noopener">why</a>) precisely so you can see what its
         absence would allow.</p>`;
     return;
@@ -854,7 +883,7 @@ function renderLedger() {
       .join("");
     out.push(`
       <div class="led-group">
-        <div class="led-tag">signature #${s.signatureNumber} &middot; ${signedMessageMarkup(s.message)} &middot; +${s.fresh} distinct</div>
+        <div class="led-tag">signature #${s.signatureNumber} &middot; ${signedMessageMarkup(s.message)} &middot; +${s.fresh} distinct${s.signatureNumber > key!.params.nStar ? " &middot; over budget" : ""}</div>
         <div class="led-points">${pts}</div>
       </div>`);
   });
@@ -878,7 +907,7 @@ function signedMessageMarkup(message: string): string {
 /**
  * The strip under the Challenge callout links to every exhibit and to the Challenge.
  * Exhibit 04 is drawn only once the cliff is reached, so its cell comes and goes with
- * the panel and carries the panel's own title ("Signer escaped the cliff" for a
+ * the panel and carries the panel's own title ("Signer escaped the advertised cliff" for a
  * malicious key). The cell of the exhibit in the middle of the screen is marked current.
  */
 function wireExhibitStrip(): void {

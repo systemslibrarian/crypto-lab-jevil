@@ -267,6 +267,9 @@ async function st(p) {
       escNoteNeeded: n(/D\+1 = (\d+) points/, escapeTxt),
       escNoteRealDeg: n(/real key is degree (\d+)/, escapeTxt),
       escNoteWouldTake: n(/would take (\d+) points/, escapeTxt),
+      escNotePublic: n(/and (\d+) are public/, escapeTxt),
+      escStatusNeeds: n(/real key needs (\d+) points/, cliffTxt),
+      escStatusPublic: n(/and (\d+) are public/, cliffTxt),
       secretTxt,
       malAdvertisedDeg: n(/advertises a degree bound of (\d+)/, secretTxt),
       malRealDeg: n(/degree at most (\d+)/, secretTxt),
@@ -388,7 +391,8 @@ check("ledger accounting: per-signature '+N distinct' sums to distinct - OOD",
 // --- malicious escape ---
 await gen(page, { nStar: 2, K: 3, signer: "malicious" });
 await grindToCliff(page);
-check("malicious: SIGNER ESCAPED", /SIGNER ESCAPED/.test(await page.textContent(".verdict")));
+check("malicious: the verdict says the real key is public after a pure grind",
+  /ADVERTISED RECOVERY FAILED — but the real key is public now/.test(await page.textContent(".verdict")));
 check("malicious: panel title adapts", /escaped/i.test(await page.textContent("#panel-recover h2")));
 check("malicious: no coeff table", (await page.locator(".coeff-table").count()) === 0);
 const mal = await exportTranscript(page, "malicious.json");
@@ -410,10 +414,17 @@ check("malicious: real key has realDegree+1 coefficients",
   sm.malRealCoeffs === sm.malRealDeg + 1, `${sm.malRealCoeffs} vs ${sm.malRealDeg} + 1`);
 check("malicious: escape note's advertised cliff equals the meter's needed",
   sm.escNoteNeeded === sm.needed, `${sm.escNoteNeeded} vs ${sm.needed}`);
-check("malicious: 'would take N points' = real degree + 1 (beyond the budget)",
-  sm.escNoteWouldTake === sm.escNoteRealDeg + 1 && sm.escNoteWouldTake > sm.needed,
+check("malicious: 'would take N points' = real degree + 1, one past the advertised cliff",
+  sm.escNoteWouldTake === sm.escNoteRealDeg + 1 && sm.escNoteWouldTake === sm.needed + 1,
   `${sm.escNoteWouldTake} vs ${sm.escNoteRealDeg} + 1, needed=${sm.needed}`);
-check("malicious: meter aria says the key escaped", /escaped/i.test(sm.ariaText), sm.ariaText);
+check("malicious: the public points printed are the meter's, and they are enough for the real key",
+  sm.escNotePublic === sm.distinct && sm.escNotePublic >= sm.escNoteWouldTake,
+  `public=${sm.escNotePublic} meter=${sm.distinct} needed for the real key=${sm.escNoteWouldTake}`);
+check("malicious: the callout prints the same two numbers as the recovery panel",
+  sm.escStatusNeeds === sm.escNoteWouldTake && sm.escStatusPublic === sm.escNotePublic,
+  `${sm.escStatusNeeds}/${sm.escStatusPublic} vs ${sm.escNoteWouldTake}/${sm.escNotePublic}`);
+check("malicious: meter aria says the real key is public",
+  /advertised recovery failed, but the real key is public/.test(sm.ariaText), sm.ariaText);
 
 // Same transcript, audited offline by the README's CLI: must refuse it.
 const malCli = runVerifyCli(mal.file);

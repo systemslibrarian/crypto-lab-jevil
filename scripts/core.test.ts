@@ -66,9 +66,21 @@ function grindToCliff<T>(F: Field<T>, nStar: number, K: number, boost: number) {
   check(`${tag}: cliff fires at n*+1=${nStar + 1}`, sigs === nStar + 1 && c.reached);
   if (boost === 0) {
     check(`${tag}: recovered == true secret (EXACT)`, c.exact);
+    check(`${tag}: an honest key is public exactly when recovery is exact`,
+      c.realKeyPublic && c.realNeeded === key.params.D + 1);
   } else {
     // A malicious higher-degree key escapes the ADVERTISED cliff…
     check(`${tag}: advertised cliff does NOT recover (escaped)`, c.reached && !c.exact);
+    // …but a pure grind has published D+2 points by then, so the real key is public…
+    check(`${tag}: the real key is already public at the grind cliff`,
+      c.realKeyPublic && c.realNeeded === key.params.D + 1 + boost && c.distinct === c.realNeeded);
+    // …and it is not yet public with exactly the advertised D+1 points.
+    const justShort = new Ledger(key);
+    const points = ledger.signatures.flatMap((sig) => sig.points).slice(0, key.params.D);
+    justShort.add({ message: "short", signatureNumber: 1, points, fresh: points.length });
+    const s = checkCliff(key, justShort);
+    check(`${tag}: the real key is NOT public with exactly D+1 points`,
+      s.reached && !s.exact && !s.realKeyPublic && s.distinct === s.realNeeded - 1);
     // …but with degree+boost+1 points the true key is still recoverable.
     while (ledger.ledgerPoints().length < key.params.D + 1 + boost) {
       const dr = findDisjointMessage(key, ledger.usedX(), sigs * 1000);

@@ -114,8 +114,12 @@ spec `n*=1, K=16 → D=31`.
   **malicious-signer mode** *demonstrates what its absence allows*: select
   "malicious" and the signer secretly uses a degree-`(D+1)` key, so at the
   advertised cliff (`D+1` points) the interpolated degree-`D` polynomial is the
-  *wrong* one and the key stays hidden — the cheater oversigns with impunity.
-  The commitment is exactly what forbids this. (`src/jevil.ts` `degreeBoost`.)
+  *wrong* one. That moves the cliff by one point; it does not remove it. The real
+  key needs `D+2` distinct points. Once they are public, the page interpolates at
+  the real degree and checks the result against the published coefficient
+  fingerprint. A pure grind to signature `n*+1` always publishes `D+2` points.
+  The commitment is exactly what forbids the hidden extra degree.
+  (`src/jevil.ts` `degreeBoost`, `checkCliff`.)
   The coefficient fingerprint lets the classroom checker compare a reconstructed
   coefficient vector against an expected digest. It supplies no proof that an
   evaluation is consistent with the advertised degree. The full scheme’s

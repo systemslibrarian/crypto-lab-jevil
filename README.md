@@ -83,8 +83,8 @@ The paper uses a separate polynomial commitment and proof layer to enforce the
 degree bound. See [`KNOWN-GAPS.md`](./KNOWN-GAPS.md). This is a *signature* demo (no encrypt/decrypt); the
 controls are the budget `n*`, the positions-per-signature `K`, the **field**
 (64-bit base field or a `F(q₀⁴) ≈ 2²⁵⁶` extension in the demo's own basis), and the **signer**
-(honest, or a malicious uncommitted higher-degree key that escapes the cliff —
-showing what the zk-WHIR commitment prevents).
+(honest, or a malicious uncommitted higher-degree key that moves the cliff by one
+point — showing what the zk-WHIR commitment prevents).
 
 The classroom domain uses the first `T` powers of one base-field generator,
 also embedded in the quartic mode. The paper instead specifies a multiplicative
@@ -184,7 +184,7 @@ account’s permissions.
 - **The threshold counts distinct evaluations.** Going beyond `n*` leaves the paper’s signing allowance. In this model the polynomial becomes unique at `D+1` distinct points, so repeated coordinates can leave the threshold unmet after the budget has been passed. Full Jevil’s extractor also recovers commitment state under the paper’s assumptions.
 - **The geometry is a threshold.** Below it, multiple polynomials fit the evaluation equations. The number of candidates alone gives no security guarantee for the full scheme.
 - **Misconfigured `K` and `D` blow the cap early.** The larger `K` is relative to `D`, the fewer signatures it takes to accumulate `D+1` distinct points, so a bad parameter choice exhausts the budget faster than expected.
-- **Without the commitment binding, the cliff can be dodged.** A malicious signer using an uncommitted higher-degree key escapes recovery; this repo shows that geometry but does not implement the full zk-WHIR commitment that prevents it (see `KNOWN-GAPS.md`).
+- **Without the commitment binding, the cliff can be moved.** A malicious signer using an uncommitted higher-degree key escapes recovery at the advertised `D+1` points. The key is not safe: it has one more coefficient, so `D+2` distinct points expose it, and the page checks for that. This repo shows that geometry but does not implement the full zk-WHIR commitment that prevents it (see `KNOWN-GAPS.md`).
 - **"Few" must actually be enforced.** Reusing one key across contexts, or losing track of the count, can quietly cross the threshold and leak the key.
 
 ## Real-World Usage

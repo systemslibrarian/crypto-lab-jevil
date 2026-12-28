@@ -12,9 +12,11 @@
 // MALICIOUS MODE (degreeBoost > 0) models a signer the real scheme's zk-WHIR
 // commitment would forbid: the public key advertises degree D, but the signer
 // secretly uses degree D+boost. At the advertised cliff (D+1 points) the
-// interpolated degree-D polynomial is NOT the real key — the cheater oversigned
-// and stayed hidden. The commitment is exactly what prevents this; this demo
-// omits it (see KNOWN-GAPS.md), so we can show what its absence would allow.
+// interpolated degree-D polynomial is NOT the real key. That moves the cliff; it
+// does not remove it. The real key has D+boost+1 coefficients, so D+boost+1
+// distinct points expose it, and checkCliff measures whether they are public yet.
+// The commitment prevents the hidden extra degree; this demo omits it (see
+// KNOWN-GAPS.md), so we can show what its absence would allow.
 
 import { GF, GF4, type Field } from "./ff";
 import { deriveCoeffs, deriveOOD, derivePositions, hashId, commit } from "./hash";
@@ -183,25 +185,36 @@ export interface CliffStatus<T> {
   reached: boolean;
   recovered: T[] | null; // interpolated degree-D coefficients (live)
   exact: boolean; // recovered === true secret? (false for a malicious key)
+  realNeeded: number; // points that determine the REAL key: D+1, plus any extra degree
+  realKeyPublic: boolean; // do the public points already give the real key?
 }
 
 /**
  * Evaluate the cliff against the current ledger. At the advertised D+1 distinct
  * points we interpolate a degree-D polynomial and VERIFY it equals the true
  * secret — proving the cliff is real. For a malicious (boosted-degree) key the
- * true secret is higher-degree, so this check fails: the cheater escaped.
+ * true secret is higher-degree, so this check fails. `realKeyPublic` then
+ * interpolates again at the real degree, once enough points are public, and
+ * compares the result with the published fingerprint, as an attacker could.
+ * That second interpolation is cubic, so it runs only for a boosted key.
  */
 export function checkCliff<T>(key: JevilKey<T>, ledger: Ledger<T>): CliffStatus<T> {
   const F = key.field;
   const distinctPts = ledger.ledgerPoints();
   const distinct = distinctPts.length;
   const needed = key.params.D + 1;
+  const realNeeded = key.coeffs.length;
   if (distinct < needed) {
-    return { distinct, needed, reached: false, recovered: null, exact: false };
+    return { distinct, needed, reached: false, recovered: null, exact: false, realNeeded, realKeyPublic: false };
   }
   const recovered = interpolateCoeffs(F, distinctPts.slice(0, needed));
   const exact = coeffsEqual(F, recovered, key.coeffs);
-  return { distinct, needed, reached: true, recovered, exact };
+  const realKeyPublic =
+    key.degreeBoost > 0
+      ? distinct >= realNeeded &&
+        commit(F, interpolateCoeffs(F, distinctPts.slice(0, realNeeded))) === key.fingerprint
+      : exact;
+  return { distinct, needed, reached: true, recovered, exact, realNeeded, realKeyPublic };
 }
 
 export interface DisjointResult {

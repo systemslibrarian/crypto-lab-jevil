@@ -247,7 +247,39 @@ test('the cliff fires at n*+1 and recovers exactly the published number of coeff
 
 // ─── 2. Failure paths name their cause ───────────────────────────────────────
 
-test('a malicious signer escapes the cliff, and the page says why with its own numbers', async ({ page }) => {
+/**
+ * Panel 04 for a malicious key: read the two numbers it prints, points needed for the real key and
+ * points already public, and require every surface to draw the conclusion that follows from them.
+ */
+async function maliciousVerdictFollowsItsNumbers(page: Page): Promise<{ needed: number; shown: number }> {
+  const note = await text(page, '#real-key-state');
+  const read = /would take (\d+) points to determine .*?, and (\d+) are public\./.exec(note);
+  expect(read, `the panel must print both numbers: ${note}`).not.toBeNull();
+  const [needed, shown] = [Number(read![1]), Number(read![2])];
+  expect(shown, 'the public points in the panel are the points on the meter').toBe((await meter(page)).distinct);
+
+  const verdict = await text(page, '.verdict');
+  const status = await text(page, '#cliff-status');
+  const aria = (await page.getAttribute('#meter', 'aria-valuetext')) ?? '';
+  expect(status).toContain(`The real key needs ${needed} points, and ${shown} are public.`);
+  // The announcement must not tell a screen-reader user that the advertised recovery worked.
+  expect(aria).not.toContain('secret recovered');
+  if (shown >= needed) {
+    expect(verdict).toBe('ADVERTISED RECOVERY FAILED — but the real key is public now.');
+    expect(status).toContain('but the real key is public');
+    expect(aria).toContain('the real key is public');
+    expect(note).toContain('That does not keep the key secret.');
+    expect(note).toContain('the hash of the result matches the published coefficient fingerprint');
+  } else {
+    expect(verdict).toBe('SIGNER ESCAPED THE ADVERTISED CLIFF — for now.');
+    expect(status).toContain('escaped the advertised cliff — for now');
+    expect(aria).toContain('escaped the advertised cliff for now');
+    expect(note).toContain('One more distinct evaluation exposes it.');
+  }
+  return { needed, shown };
+}
+
+test('a malicious signer moves the cliff, and the page says why with its own numbers', async ({ page }) => {
   await page.goto('.');
   await generate(page, { nStar: 2, K: 3, signer: 'malicious' });
   const p = await params(page);
@@ -255,8 +287,12 @@ test('a malicious signer escapes the cliff, and the page says why with its own n
   await grindToCliff(page);
   const hit = await meter(page);
 
-  expect(await text(page, '.verdict')).toContain('SIGNER ESCAPED');
-  expect(await page.locator('.coeff-table').count(), 'nothing was recovered to tabulate').toBe(0);
+  // A pure grind publishes D+2 points by the advertised cliff, which is enough for the real key.
+  const real = await maliciousVerdictFollowsItsNumbers(page);
+  expect(real).toEqual({ needed: p.D + 2, shown: 1 + p.K * p.nCliff });
+  expect(real.shown).toBeGreaterThanOrEqual(real.needed);
+  await expect(page.locator('#panel-recover h2')).toHaveText('Signer escaped the advertised cliff');
+  expect(await page.locator('.coeff-table').count(), 'the advertised recovery gave nothing to tabulate').toBe(0);
 
   const status = await text(page, '#cliff-status');
   expect(status).toContain(`${hit.distinct} points reached D+1 = ${hit.needed}`);
@@ -268,15 +304,30 @@ test('a malicious signer escapes the cliff, and the page says why with its own n
   expect(note).toContain(`would take ${p.D + 2} points`);
   expect(note).toContain('zk-WHIR commitment');
 
-  // The announcement must not tell a screen-reader user the secret was recovered.
-  const ariaText = await page.getAttribute('#meter', 'aria-valuetext');
-  expect(ariaText).toContain('the malicious key escaped');
-  expect(ariaText).not.toContain('secret recovered');
-
   // And the transcript of an escaped run must refuse to verify.
   const banner = await exportTranscript(page);
   expect(banner.cls).toContain('export-bad');
   expect(banner.text).toMatch(/Not verified/i);
+});
+
+test('with exactly D+1 points the malicious key is still hidden, and one more point exposes it', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('.');
+  // Only repeated positions can stop the count at exactly D+1, so try keys until one does.
+  // With n*=1 and K=2 about four keys in nine do.
+  let stopped = false;
+  for (let attempt = 0; attempt < 60 && !stopped; attempt++) {
+    await generate(page, { nStar: 1, K: 2, signer: 'malicious' });
+    for (let i = 0; (await meter(page)).distinct < 4; i++) await signOnce(page, `honest ${attempt}.${i}`);
+    stopped = (await meter(page)).distinct === 4;
+  }
+  expect(stopped, 'one key must stop at exactly D+1 = 4 points').toBe(true);
+  expect(await maliciousVerdictFollowsItsNumbers(page)).toEqual({ needed: 5, shown: 4 });
+
+  // One more distinct evaluation, and the same panel must say that the real key is public.
+  for (let i = 0; (await meter(page)).distinct === 4; i++) await signOnce(page, `one more ${i}`);
+  const after = await maliciousVerdictFollowsItsNumbers(page);
+  expect(after.shown).toBeGreaterThanOrEqual(after.needed);
 });
 
 test('export below the cliff reports an incomplete check, quoting the shortfall', async ({ page }) => {
@@ -392,7 +443,14 @@ test('changing a selector without pressing Generate is flagged, not silently ign
 test('the grind stops at the cliff but nothing is left permanently dead', async ({ page }) => {
   await page.goto('.');
   await generate(page, { nStar: 1, K: 2 });
+  const tags = page.locator('.led-tag').filter({ hasText: /^signature #/ });
+  // Signature 1 is inside the budget n* = 1. Signature 2, which reaches the cliff, is not.
+  await grindOnce(page);
+  expect(await text(page, '#sign-hint')).not.toContain('Over budget');
   await grindToCliff(page);
+  expect(await text(page, '#sign-hint')).toContain('Over budget: this is signature 2 and n* = 1.');
+  await expect(tags.nth(0)).not.toContainText('over budget');
+  await expect(tags.nth(1)).toContainText('over budget');
 
   // Grinding stops because the secret is already public — and says so.
   await expect(page.locator('#btn-grind')).toBeDisabled();
@@ -402,6 +460,9 @@ test('the grind stops at the cliff but nothing is left permanently dead', async 
   // Honest signing still works after the cliff; a repeat position adds nothing.
   await signOnce(page, 'after the cliff');
   const hint = await text(page, '#sign-hint');
+  // It is past the budget, and the page says so where the student acts and in the ledger.
+  expect(hint).toContain('Over budget: this is signature 3 and n* = 1. A real signer must stop at 1.');
+  await expect(tags.nth(2)).toContainText(/^signature #3 .* · over budget$/);
   expect(hint).toMatch(/\+\d+ distinct/);
   expect(hint).toContain(`cliff reached: ${(await meter(page)).distinct} ≥ ${atCliff.needed}`);
   expect(await text(page, '.verdict')).toContain('EXACT MATCH');
